@@ -78,6 +78,55 @@
   }
   const vocabKey = word => normaliseArabic(word);
 
+  function normaliseRoot(value) {
+    return String(value || '').normalize('NFC')
+      .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[^ء-ي]/g, '');
+  }
+
+  function classifyMorphology(entry) {
+    const note = String(entry.note || '').toLowerCase();
+    if (/past tense|past of|ماض/.test(note)) return 'past';
+    if (/present tense|present of|مضارع/.test(note)) return 'present';
+    if (/command|imperative|amr|أمر/.test(note)) return 'imperative';
+    if (/jussive|majz|مجزوم/.test(note)) return 'jussive';
+    if (/subjunctive|mansub|منصوب/.test(note)) return 'subjunctive';
+    if (/verbal noun|masdar|maṣdar|مصدر/.test(note)) return 'verbal noun';
+    if (/ism fa|doer noun|فاعل/.test(note)) return 'active participle';
+    if (/ism maf|passive participle|مفعول/.test(note)) return 'passive participle';
+    return 'other';
+  }
+
+  const ATTACHED_PRONOUNS = [
+    { suffix: 'كما', label: 'you two (dual)' }, { suffix: 'هما', label: 'them two (dual)' },
+    { suffix: 'كم', label: 'you all (masculine/mixed)' }, { suffix: 'كن', label: 'you all (feminine)' },
+    { suffix: 'هم', label: 'them (masculine/mixed)' }, { suffix: 'هن', label: 'them (feminine)' },
+    { suffix: 'نا', label: 'us / our' }, { suffix: 'ني', label: 'me' },
+    { suffix: 'ها', label: 'her / it / its' }, { suffix: 'ه', label: 'him / it / his' },
+    { suffix: 'ك', label: 'you (masculine)' }, { suffix: 'ي', label: 'me / my' }
+  ];
+
+  function findAttachedPronoun(rawWord, entries) {
+    const normalised = normaliseArabic(rawWord);
+    for (const item of ATTACHED_PRONOUNS) {
+      if (!normalised.endsWith(item.suffix)) continue;
+      const stem = normalised.slice(0, -item.suffix.length);
+      if (stem.length < 3) continue;
+      const baseKey = vocabKey(stem);
+      const baseEntry = entries.find(entry => vocabKey(entry.word) === baseKey);
+      if (baseEntry) return { ...item, stem, baseEntry };
+    }
+    return null;
+  }
+
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
   // Arabic conjunctions may be attached to a word without spaces.
   // Try the exact OCR form first, then a conservative conjunction-stripped form.
   function vocabLookupKeys(word) {
@@ -141,28 +190,31 @@
 
   async function bulkImportVocab(list, sourceName) {
     const existing = await dbRequest(VOCAB, 'readonly', 'getAll');
-    const seen = new Set(existing.map(item => item.key));
+    const existingByKey = new Map(existing.map(item => [item.key, item]));
+    const seen = new Set(existingByKey.keys());
     const db = await openDatabase();
-    let added = 0, skipped = 0;
+    let added = 0, replacedStarter = 0, skipped = 0;
     await new Promise((resolve, reject) => {
       const transaction = db.transaction(VOCAB, 'readwrite'), store = transaction.objectStore(VOCAB);
       for (const item of list) {
         const word = String(item.word || item.arabic || item.a || '').trim();
         const translation = String(item.translation || item.meaning || item.en || item.e || '').trim();
         const key = vocabKey(word);
-        if (!key || !translation || seen.has(key)) { skipped++; continue; }
+        if (!key || !translation) { skipped++; continue; }
+        const existingEntry = existingByKey.get(key);
+        if (seen.has(key) && existingEntry?.source !== 'Starter Seerah glossary') { skipped++; continue; }
         seen.add(key);
         store.put({ key, word, translation, root: String(item.root || item.r || '').trim(),
-          type: String(item.type || '').trim(), note: String(item.note || item.n || '').trim(),
-          source: sourceName, updatedAt: Date.now() });
-        added++;
+          type: String(item.type || item.t || '').trim(), note: String(item.note || item.n || '').trim(),
+          sourceId: String(item.sourceId || item.c || ''), source: sourceName, updatedAt: Date.now() });
+        if (existingEntry) replacedStarter++; else added++;
       }
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error || new Error('Vocabulary import failed.'));
       transaction.onabort = () => reject(transaction.error || new Error('Vocabulary import was cancelled.'));
     });
     await loadVocab();
-    return { added, skipped };
+    return { added, replacedStarter, skipped };
   }
 
   function formatSize(bytes) {
@@ -354,16 +406,46 @@
     const candidateKeys = new Set(vocabLookupKeys(rawWord)), entries = await loadVocab();
     const found = entries.find(item => candidateKeys.has(vocabKey(item.word)));
     const panel = $('#wordPanel'); panel.replaceChildren();
-    const word = document.createElement('div'); word.className = 'lookup-word'; word.dir = 'rtl'; word.textContent = rawWord; panel.append(word);
+    const word = makeElement('div', 'lookup-word', rawWord); word.dir = 'rtl'; panel.append(word);
+    const attached = findAttachedPronoun(rawWord, entries);
     if (found) {
-      const meaning = document.createElement('div'); meaning.className = 'lookup-meaning'; meaning.textContent = found.translation; panel.append(meaning);
-      if (found.root) { const label = document.createElement('div'); label.className = 'lookup-label'; label.textContent = 'ROOT'; const root = document.createElement('div'); root.className = 'lookup-root'; root.dir = 'rtl'; root.textContent = found.root; panel.append(label, root); }
-      if (found.note) { const note = document.createElement('p'); note.className = 'lookup-note'; note.textContent = found.note; panel.append(note); }
-      const source = document.createElement('p'); source.className = 'lookup-state'; source.textContent = `Saved in your vocabulary · ${found.source || 'Personal glossary'}`; panel.append(source);
-      const edit = document.createElement('button'); edit.className = 'button outline'; edit.textContent = 'Edit entry'; edit.addEventListener('click', () => openWordDialog(found)); panel.append(edit);
+      panel.append(makeElement('div', 'lookup-meaning', found.translation));
+      if (found.note) panel.append(makeElement('p', 'lookup-note', found.note));
+      panel.append(makeElement('p', 'lookup-state', `Saved in your vocabulary · ${found.source || 'Personal glossary'}`));
+      const edit = makeElement('button', 'button outline', 'Edit entry');
+      edit.addEventListener('click', () => openWordDialog(found)); panel.append(edit);
     } else {
-      const hint = document.createElement('p'); hint.className = 'lookup-state'; hint.textContent = 'This form was not found in the vocabulary loaded on this device. The starter list is small; import your previous dict.js from Vocabulary → Import old dict.js for a much larger word bank. OCR can also make spelling mistakes.'; panel.append(hint);
-      const add = document.createElement('button'); add.className = 'button primary'; add.textContent = 'Add meaning'; add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
+      panel.append(makeElement('p', 'lookup-state', 'This exact form was not found in your loaded vocabulary. Check the OCR spelling, or add your own meaning.'));
+      const add = makeElement('button', 'button primary', 'Add meaning');
+      add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
+    }
+    if (found?.root) {
+      const section = makeElement('div', 'morphology-card');
+      section.append(makeElement('div', 'lookup-label', 'ROOT'));
+      section.append(makeElement('div', 'lookup-root', found.root));
+      const explore = makeElement('button', 'button outline morphology-action', 'Explore this root family');
+      explore.addEventListener('click', () => {
+        showView('dictionary'); showVocabTab('roots');
+        $('#rootSearch').value = found.root; renderRoots(found.root);
+      });
+      section.append(explore); panel.append(section);
+      const hasVerbFamily = entries.some(entry => normaliseRoot(entry.root) === normaliseRoot(found.root) &&
+        ['past','present','imperative','jussive','subjunctive'].includes(classifyMorphology(entry)));
+      if (hasVerbFamily) {
+        const verbs = makeElement('button', 'button accent morphology-action', 'View available verb forms');
+        verbs.addEventListener('click', () => {
+          showView('dictionary'); showVocabTab('verbs');
+          $('#verbSearch').value = found.root; renderVerbRoots(found.root);
+        });
+        panel.append(verbs);
+      }
+    }
+    if (attached) {
+      const box = makeElement('div', 'morphology-card attached-card');
+      box.append(makeElement('div', 'lookup-label', 'POSSIBLE ATTACHED PRONOUN'));
+      box.append(makeElement('div', 'attached-breakdown', `${attached.stem} + ـ${attached.suffix}`));
+      box.append(makeElement('p', 'lookup-note', `Possible suffix: ${attached.label}. Matching base entry: ${attached.baseEntry.word} — ${attached.baseEntry.translation}. This is a spelling-based suggestion, not a guaranteed grammatical analysis.`));
+      panel.append(box);
     }
   }
 
@@ -388,6 +470,131 @@
       });
       actions.append(edit, remove); row.append(actions); $('#dictRows').append(row);
     }
+  }
+
+  function showVocabTab(name) {
+    const names = ['words', 'roots', 'verbs'];
+    if (!names.includes(name)) return;
+    names.forEach(tab => {
+      document.querySelectorAll('[data-vocab-tab]').forEach(button => button.classList.toggle('active', button.dataset.vocabTab === name));
+      const panel = document.getElementById(`vocab${tab[0].toUpperCase() + tab.slice(1)}Panel`);
+      if (panel) panel.classList.toggle('active', tab === name);
+    });
+    if (name === 'words') renderDictionary();
+    if (name === 'roots') renderRoots($('#rootSearch').value);
+    if (name === 'verbs') renderVerbRoots($('#verbSearch').value);
+  }
+
+  function groupByRoot(entries) {
+    const groups = new Map();
+    for (const entry of entries) {
+      const key = normaliseRoot(entry.root);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key, { key, root: String(entry.root).trim(), entries: [] });
+      groups.get(key).entries.push(entry);
+    }
+    return groups;
+  }
+
+  function renderRoots(query = '') {
+    const entries = state.vocabCache || [];
+    const groups = [...groupByRoot(entries).values()];
+    const q = normaliseRoot(query);
+    const textQuery = String(query || '').trim().toLowerCase();
+    const filtered = groups.filter(group => {
+      if (!query) return true;
+      return group.key.includes(q) || group.entries.some(entry =>
+        `${entry.word} ${entry.translation} ${entry.note}`.toLowerCase().includes(textQuery));
+    }).sort((a, b) => b.entries.length - a.entries.length || a.root.localeCompare(b.root, 'ar'));
+    $('#rootResults').replaceChildren();
+    $('#rootCount').textContent = `${groups.length} roots · ${filtered.length} shown`;
+    for (const group of filtered) {
+      const button = makeElement('button', 'root-result');
+      button.type = 'button';
+      const top = makeElement('span', 'root-result-top');
+      top.append(makeElement('b', 'root-result-ar', group.root));
+      top.append(makeElement('small', 'root-result-count', `${group.entries.length} forms`));
+      button.append(top);
+      const examples = group.entries.slice(0, 3).map(entry => entry.word).join(' · ');
+      button.append(makeElement('small', 'root-result-examples', examples));
+      button.addEventListener('click', () => renderRootDetail(group.key));
+      $('#rootResults').append(button);
+    }
+    if (!filtered.length) $('#rootResults').append(makeElement('p', 'explorer-empty', 'No roots found. Import a dictionary containing root fields first.'));
+  }
+
+  function renderRootDetail(rootKey) {
+    const entries = (state.vocabCache || []).filter(entry => normaliseRoot(entry.root) === rootKey);
+    const root = entries[0]?.root || rootKey.split('').join(' ');
+    const detail = $('#rootDetail'); detail.replaceChildren();
+    detail.append(makeElement('p', 'eyebrow', 'ROOT FAMILY'));
+    detail.append(makeElement('h3', 'root-detail-heading', root));
+    detail.append(makeElement('p', 'small-note', `${entries.length} imported entries sharing this root. Related forms are grouped from the dictionary you imported; they are not generated guesses.`));
+    const sorted = [...entries].sort((a,b) => a.word.localeCompare(b.word, 'ar'));
+    const list = makeElement('div', 'root-family-list');
+    for (const entry of sorted) {
+      const card = makeElement('article', 'root-word-card');
+      card.append(makeElement('div', 'root-word-ar', entry.word));
+      card.append(makeElement('div', 'root-word-meaning', entry.translation));
+      if (entry.note) card.append(makeElement('div', 'root-word-note', entry.note));
+      list.append(card);
+    }
+    detail.append(list);
+  }
+
+  function renderVerbRoots(query = '') {
+    const entries = (state.vocabCache || []).filter(entry =>
+      ['past','present','imperative','jussive','subjunctive'].includes(classifyMorphology(entry)) && normaliseRoot(entry.root));
+    const groups = [...groupByRoot(entries).values()];
+    const q = normaliseRoot(query), textQuery = String(query || '').trim().toLowerCase();
+    const filtered = groups.filter(group => !query || group.key.includes(q) ||
+      group.entries.some(entry => `${entry.word} ${entry.translation} ${entry.note}`.toLowerCase().includes(textQuery)))
+      .sort((a,b) => b.entries.length-a.entries.length || a.root.localeCompare(b.root, 'ar'));
+    $('#verbRootResults').replaceChildren();
+    $('#verbRootCount').textContent = `${groups.length} verb roots · ${filtered.length} shown`;
+    for (const group of filtered) {
+      const button = makeElement('button', 'root-result');
+      button.type = 'button';
+      const top = makeElement('span', 'root-result-top');
+      top.append(makeElement('b', 'root-result-ar', group.root));
+      top.append(makeElement('small', 'root-result-count', `${group.entries.length} forms`));
+      button.append(top);
+      button.append(makeElement('small', 'root-result-examples', group.entries.slice(0, 2).map(entry => entry.word).join(' · ')));
+      button.addEventListener('click', () => renderVerbRootDetail(group.key));
+      $('#verbRootResults').append(button);
+    }
+    if (!filtered.length) $('#verbRootResults').append(makeElement('p', 'explorer-empty', 'No verb groups found. Import entries with roots and tense labels first.'));
+  }
+
+  function renderVerbRootDetail(rootKey) {
+    const entries = (state.vocabCache || []).filter(entry => normaliseRoot(entry.root) === rootKey &&
+      ['past','present','imperative','jussive','subjunctive','verbal noun','active participle','passive participle'].includes(classifyMorphology(entry)));
+    const root = entries[0]?.root || rootKey.split('').join(' ');
+    const detail = $('#verbDetail'); detail.replaceChildren();
+    detail.append(makeElement('p', 'eyebrow', 'AVAILABLE VERB FORMS'));
+    detail.append(makeElement('h3', 'root-detail-heading', root));
+    detail.append(makeElement('p', 'small-note', 'Only forms present in your imported dictionary are shown. Missing pronoun slots are not automatically generated.'));
+    const labels = [
+      ['past','Past'], ['present','Present'], ['imperative','Imperative'], ['jussive','Jussive'], ['subjunctive','Subjunctive'],
+      ['verbal noun','Verbal noun (maṣdar)'], ['active participle','Active participle'], ['passive participle','Passive participle']
+    ];
+    for (const [type, title] of labels) {
+      const items = entries.filter(entry => classifyMorphology(entry) === type);
+      if (!items.length) continue;
+      const section = makeElement('section', 'verb-form-section');
+      section.append(makeElement('h4', 'verb-form-heading', `${title} · ${items.length}`));
+      const table = makeElement('div', 'verb-form-list');
+      for (const entry of items) {
+        const row = makeElement('div', 'verb-form-row');
+        row.append(makeElement('div', 'verb-form-ar', entry.word));
+        const info = makeElement('div', 'verb-form-info');
+        info.append(makeElement('b', '', entry.translation));
+        if (entry.note) info.append(makeElement('small', '', entry.note));
+        row.append(info); table.append(row);
+      }
+      section.append(table); detail.append(section);
+    }
+    if (!entries.length) detail.append(makeElement('p', 'explorer-empty', 'No labelled conjugations were found for this root.'));
   }
 
   function openWordDialog(entry = {}) {
@@ -423,13 +630,19 @@
         const match = text.match(/(?:window\.)?DICT\s*=\s*(\{[\s\S]*?\})\s*;?\s*(?:\/\/.*)?$/);
         if (!match) throw new Error('Could not find a DICT object in this file.');
         const parsed = JSON.parse(match[1]);
-        entries = (parsed.E || []).map(item => ({ word: item.a || item.A || item.w, translation: item.e || item.E || item.m, root: item.r || '', note: item.n || '' }));
+        entries = (parsed.E || []).map(item => ({
+          word: item.a || item.A || item.w,
+          translation: item.e || item.E || item.m,
+          root: item.r || '', note: item.n || '',
+          type: item.t || item.type || '',
+          sourceId: item.c || ''
+        }));
       } else {
         const parsed = JSON.parse(text); entries = Array.isArray(parsed) ? parsed : parsed.entries;
       }
       if (!Array.isArray(entries)) throw new Error('This JSON does not contain a vocabulary entries array.');
       const result = await bulkImportVocab(entries, legacy ? `Imported from ${file.name}` : 'Imported JSON');
-      notify(`Imported ${result.added}; skipped ${result.skipped} duplicates or incomplete entries.`);
+      notify(`Imported ${result.added}; updated ${result.replacedStarter || 0} starter entries; skipped ${result.skipped} duplicates or incomplete entries.`);
       await renderDictionary();
     } catch (error) { console.error(error); notify(error.message || 'Could not import this file.'); }
   }
@@ -477,6 +690,10 @@
       await dbRequest(BOOKS, 'readwrite', 'delete', state.activeBook.id); await leaveReader(); notify('PDF removed from this browser.');
     });
     $('#dictSearch').addEventListener('input', renderDictionary);
+    $('#rootSearch').addEventListener('input', event => renderRoots(event.target.value));
+    $('#verbSearch').addEventListener('input', event => renderVerbRoots(event.target.value));
+    document.querySelectorAll('[data-vocab-tab]').forEach(button =>
+      button.addEventListener('click', () => showVocabTab(button.dataset.vocabTab)));
     $('#addWordBtn').addEventListener('click', () => openWordDialog());
     $('#exportVocab').addEventListener('click', exportVocab);
     $('#importVocab').addEventListener('change', event => { importVocabFile(event.target.files[0]); event.target.value = ''; });
