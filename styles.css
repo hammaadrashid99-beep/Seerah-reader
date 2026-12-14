@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap');
 :root{--green:#204b3e;--green2:#2e7058;--ink:#1e3028;--muted:#7c8980;--line:#e2e9e2;--gold:#b58d4a;--cream:#f5f6f1;--ar:'Amiri',serif}
 *{box-sizing:border-box}
+.view{display:none}.view.active{display:block}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
