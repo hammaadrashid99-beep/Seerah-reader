@@ -1,0 +1,34 @@
+SIRAREADER — QUICK START
+
+1) On the repository page, enable GitHub Pages:
+   Settings -> Pages -> Deploy from a branch
+   Branch: main
+   Folder: /(root)
+   Save.
+
+2) Open your Pages URL:
+   https://hammaadrashid99-beep.github.io/Seerah-reader/
+
+3) Press Add PDF and select an Arabic PDF from your device.
+
+4) Open the book. Use the page controls and zoom buttons.
+   Press "Recognise Arabic words" to OCR the current page.
+   OCR needs internet to download its engine and Arabic language data
+   the first time. Recognition runs in your browser.
+
+5) Tap a recognised word. If it is in the glossary, its saved meaning appears.
+   Otherwise, choose Add meaning and save your own entry.
+
+6) Open Vocabulary to search, add, edit, delete, export and import words.
+   Use "Import old dict.js" to migrate vocabulary from your own local copy
+   of the previous website's dictionary. Do not publish that dataset unless
+   you have permission to redistribute it.
+
+PRIVACY
+- PDFs and saved vocabulary are stored in this browser using IndexedDB.
+- PDFs are not committed to GitHub and are not uploaded to a SiraReader server.
+- The app has no account system or automatic cloud synchronisation.
+- Export your glossary to move it to another browser/device.
+
+For local development, run: python -m http.server 8000
+Then visit http://localhost:8000
