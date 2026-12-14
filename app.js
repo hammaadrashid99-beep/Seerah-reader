@@ -1,0 +1,482 @@
+/* SiraReader — independent Arabic PDF reader and personal vocabulary bank.
+ * PDF.js and Tesseract.js are loaded on demand from their published CDN builds.
+ */
+(() => {
+  'use strict';
+
+  const DB_NAME = 'siraReaderLocal';
+  const DB_VERSION = 1;
+  const BOOKS = 'books';
+  const VOCAB = 'vocab';
+  const PDFJS_VERSION = '3.11.174';
+  const TESSERACT_VERSION = '5.1.1';
+  const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+  const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+  const TESSERACT_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.min.js`;
+  const TESSERACT_WORKER_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/worker.min.js`;
+  const TESSERACT_CORE_URL = `https://cdn.jsdelivr.net/npm/tesseract.js-core@${TESSERACT_VERSION}`;
+  const ARABIC_LANG_URL = 'https://tessdata.projectnaptha.com/4.0.0';
+
+  const $ = selector => document.querySelector(selector);
+  const state = {
+    dbPromise: null, pdfjsPromise: null, tesseractPromise: null, ocrWorkerPromise: null,
+    activeBook: null, pdfDocument: null, page: 1, zoom: 1, ocrEnabled: false,
+    ocrRun: 0, activeOcrProgressRun: 0, renderTask: null, canvas: null,
+    objectUrl: null, toastTimer: null, vocabCache: []
+  };
+
+  function notify(message) {
+    const toast = $('#toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function openDatabase() {
+    if (state.dbPromise) return state.dbPromise;
+    state.dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('IndexedDB is not available in this browser.')); return; }
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(BOOKS)) db.createObjectStore(BOOKS, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(VOCAB)) db.createObjectStore(VOCAB, { keyPath: 'key' });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
+      request.onblocked = () => reject(new Error('Close another SiraReader tab to finish opening local storage.'));
+    });
+    return state.dbPromise;
+  }
+
+  async function dbRequest(storeName, mode, operation, value) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, mode);
+      const store = transaction.objectStore(storeName);
+      let request;
+      if (operation === 'getAll') request = store.getAll();
+      else if (operation === 'get') request = store.get(value);
+      else if (operation === 'delete') request = store.delete(value);
+      else request = store.put(value);
+      let result;
+      request.onsuccess = () => { result = request.result; };
+      request.onerror = () => reject(request.error || new Error('Local database request failed.'));
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error || new Error('Local database transaction failed.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Local database transaction was aborted.'));
+    });
+  }
+
+  function normaliseArabic(value) {
+    return String(value || '').normalize('NFC')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '')
+      .replace(/^[وف](?=ال)/, '').replace(/^ال/, '').replace(/\s+/g, '').trim();
+  }
+  const vocabKey = word => normaliseArabic(word);
+
+  function starterEntries() {
+    return fetch('data/starter-vocab.json', { cache: 'no-store' }).then(response => {
+      if (!response.ok) throw new Error('Could not load starter glossary.');
+      return response.json();
+    });
+  }
+
+  async function seedVocab() {
+    const existing = await dbRequest(VOCAB, 'readonly', 'getAll');
+    if (existing.length) return;
+    try {
+      const data = await starterEntries();
+      for (const entry of data.entries || []) {
+        const word = entry.word || entry.arabic || '';
+        const key = vocabKey(word);
+        if (!key) continue;
+        await dbRequest(VOCAB, 'readwrite', 'put', {
+          key, word, translation: entry.translation || entry.meaning || '',
+          root: entry.root || '', type: entry.type || '', note: entry.note || '',
+          source: entry.source || 'Starter glossary', updatedAt: Date.now()
+        });
+      }
+    } catch (error) { console.warn('Starter glossary was not loaded:', error); }
+  }
+
+  async function loadVocab() {
+    state.vocabCache = (await dbRequest(VOCAB, 'readonly', 'getAll')) || [];
+    state.vocabCache.sort((a, b) => a.word.localeCompare(b.word, 'ar'));
+    return state.vocabCache;
+  }
+
+  async function saveVocab(entry) {
+    const word = String(entry.word || '').trim(), key = vocabKey(word);
+    if (!key) throw new Error('Enter an Arabic word first.');
+    if (!String(entry.translation || '').trim()) throw new Error('Enter an English meaning first.');
+    const existing = await dbRequest(VOCAB, 'readonly', 'get', key);
+    const record = {
+      key, word, translation: String(entry.translation).trim(), root: String(entry.root || '').trim(),
+      type: String(entry.type || '').trim(), note: String(entry.note || '').trim(),
+      source: entry.source || existing?.source || 'Personal glossary', updatedAt: Date.now()
+    };
+    await dbRequest(VOCAB, 'readwrite', 'put', record);
+    await loadVocab();
+    return record;
+  }
+
+  async function removeVocab(key) {
+    await dbRequest(VOCAB, 'readwrite', 'delete', key);
+    await loadVocab();
+  }
+
+  async function bulkImportVocab(list, sourceName) {
+    const existing = await dbRequest(VOCAB, 'readonly', 'getAll);
+    const seen = new Set(existing.map(item => item.key));
+    const db = await openDatabase();
+    let added = 0, skipped = 0;
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction(VOCAB, 'readwrite'), store = transaction.objectStore(VOCAB);
+      for (const item of list) {
+        const word = String(item.word || item.arabic || item.a || '').trim();
+        const translation = String(item.translation || item.meaning || item.en || item.e || '').trim();
+        const key = vocabKey(word);
+        if (!key || !translation || seen.has(key)) { skipped++; continue; }
+        seen.add(key);
+        store.put({ key, word, translation, root: String(item.root || item.r || '').trim(),
+          type: String(item.type || '').trim(), note: String(item.note || item.n || '').trim(),
+          source: sourceName, updatedAt: Date.now() });
+        added++;
+      }
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error('Vocabulary import failed.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Vocabulary import was cancelled.'));
+    });
+    await loadVocab();
+    return { added, skipped };
+  }
+
+  function formatSize(bytes) {
+    if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+    if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  async function addPdfFiles(files) {
+    let added = 0;
+    for (const file of [...files]) {
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { notify(`${file.name}: this is not a PDF.`); continue; }
+      if (file.size < 8 || file.size > 350 * 1024 * 1024) { notify(`${file.name}: file size must be under 350 MB.`); continue; }
+      const signature = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+      if (signature !== '%PDF-') { notify(`${file.name}: PDF signature not recognised.`); continue; }
+      const record = { id: `book-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: file.name, title: file.name.replace(/\.pdf$/i, ''), size: file.size,
+        addedAt: Date.now(), lastPage: 1, blob: file };
+      try { await dbRequest(BOOKS, 'readwrite', 'put', record); added++; }
+      catch (error) { console.error(error); notify(`${file.name}: browser storage is full or unavailable.`); }
+    }
+    await renderLibrary();
+    if (added) notify(`${added} PDF${added === 1 ? '' : 's'} added to your local library.`);
+  }
+
+  async function renderLibrary() {
+    const books = (await dbRequest(BOOKS, 'readonly', 'getAll)) || [];
+    books.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    $('#bookCount').textContent = `${books.length} book${books.length === 1 ? '' : 's'}`;
+    $('#emptyState').hidden = books.length > 0;
+    $('#bookGrid').replaceChildren();
+    for (const book of books) {
+      const card = document.createElement('button');
+      card.className = 'book-card'; card.type = 'button';
+      card.addEventListener('click', () => openBook(book.id));
+      const cover = document.createElement('div'); cover.className = 'book-cover';
+      const glyph = document.createElement('span'); glyph.className = 'cover-glyph'; glyph.textContent = 'ك';
+      const tag = document.createElement('span'); tag.className = 'cover-tag'; tag.textContent = 'PDF BOOK';
+      cover.append(glyph, tag);
+      const title = document.createElement('div'); title.className = 'book-name'; title.textContent = book.title;
+      const meta = document.createElement('div'); meta.className = 'book-meta';
+      meta.textContent = `${formatSize(book.size)} · Last read page ${book.lastPage || 1}`;
+      const progress = document.createElement('div'); progress.className = 'book-progress';
+      const bar = document.createElement('span'); bar.style.width = `${Math.max(0, Math.min(100, book.progress || 0))}%`;
+      progress.append(bar); card.append(cover, title, meta, progress); $('#bookGrid').append(card);
+    }
+  }
+
+  function showView(name) {
+    if (!['library', 'dictionary', 'about'].includes(name)) return;
+    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === `${name}View`));
+    document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+    $('#reader').classList.add('hidden'); $('.shell').classList.remove('hidden');
+    if (name === 'dictionary') renderDictionary();
+  }
+
+  async function loadPdfJs() {
+    if (window.pdfjsLib) return window.pdfjsLib;
+    if (state.pdfjsPromise) return state.pdfjsPromise;
+    state.pdfjsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script'); script.src = PDFJS_URL; script.async = true;
+      script.onload = () => window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('PDF.js loaded without its API.'));
+      script.onerror = () => reject(new Error('Could not load PDF.js. Check your internet connection.'));
+      document.head.append(script);
+    }).catch(error => { state.pdfjsPromise = null; throw error; });
+    return state.pdfjsPromise;
+  }
+
+  async function loadTesseract() {
+    if (window.Tesseract) return window.Tesseract;
+    if (state.tesseractPromise) return state.tesseractPromise;
+    state.tesseractPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script'); script.src = TESSERACT_URL; script.async = true;
+      script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract.js loaded without its API.'));
+      script.onerror = () => reject(new Error('Could not load Tesseract.js.'));
+      document.head.append(script);
+    }).catch(error => { state.tesseractPromise = null; throw error; });
+    return state.tesseractPromise;
+  }
+
+  async function getOcrWorker() {
+    const Tesseract = await loadTesseract();
+    if (!state.ocrWorkerPromise) {
+      state.ocrWorkerPromise = Tesseract.createWorker('ara', 1, {
+        workerPath: TESSERACT_WORKER_URL, langPath: ARABIC_LANG_URL, corePath: TESSERACT_CORE_URL,
+        logger: event => {
+          if (state.activeOcrProgressRun !== state.ocrRun) return;
+          if (event.status === 'recognizing text') $('#readerStatus').textContent = `Recognising Arabic words… ${Math.round((event.progress || 0) * 100)}%`;
+        }
+      }).catch(error => { state.ocrWorkerPromise = null; throw error; });
+    }
+    return state.ocrWorkerPromise;
+  }
+
+  function closeReaderState() {
+    state.ocrRun++;
+    if (state.renderTask) { try { state.renderTask.cancel(); } catch (_) {} state.renderTask = null; }
+    if (state.pdfDocument) { state.pdfDocument.destroy().catch(() => {}); state.pdfDocument = null; }
+    state.activeBook = null; state.canvas = null;
+  }
+
+  async function openBook(id) {
+    const book = await dbRequest(BOOKS, 'readonly', 'get', id);
+    if (!book || !book.blob) { notify('This PDF is missing from local storage.'); await renderLibrary(); return; }
+    closeReaderState(); state.activeBook = book; state.page = Math.max(1, Number(book.lastPage) || 1); state.zoom = 1; state.ocrEnabled = false;
+    $('.shell').classList.add('hidden'); $('#reader').classList.remove('hidden');
+    $('#readerTitle').textContent = book.title; $('#readerMeta').textContent = `${formatSize(book.size)} · Stored on this device`;
+    $('#ocrButton').textContent = 'Recognise Arabic words'; $('#ocrButton').classList.remove('active');
+    $('#pageMount .ocr-layer')?.remove();
+    $('#wordPanel').innerHTML = '<div class="word-panel-empty"><span>✧</span><b>Word lookup</b><p>Tap an OCR-recognised Arabic word on the page to see its meaning, root, and saved vocabulary.</p></div>';
+    $('#readerStatus').textContent = 'Loading PDF…';
+    try {
+      const pdfjs = await loadPdfJs(); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      state.pdfDocument = await pdfjs.getDocument({ data: await book.blob.arrayBuffer() }).promise;
+      $('#readerMeta').textContent = `${state.pdfDocument.numPages} pages · ${formatSize(book.size)} · Stored locally`;
+      $('#pageInput').max = String(state.pdfDocument.numPages); state.page = Math.min(state.page, state.pdfDocument.numPages);
+      await renderPage();
+    } catch (error) { console.error('Could not open PDF:', error); $('#readerStatus').textContent = 'Could not open this PDF. It may be encrypted or damaged.'; notify('PDF could not be opened.'); }
+  }
+
+  async function saveProgress() {
+    if (!state.activeBook) return;
+    const book = { ...state.activeBook, lastPage: state.page };
+    book.progress = state.pdfDocument ? Math.round((state.page / state.pdfDocument.numPages) * 100) : 0;
+    state.activeBook = book; await dbRequest(BOOKS, 'readwrite', 'put', book);
+  }
+
+  async function renderPage() {
+    if (!state.pdfDocument) return;
+    state.ocrRun++;
+    if (state.renderTask) { try { state.renderTask.cancel(); } catch (_) {} state.renderTask = null; }
+    const pageNumber = state.page, page = await state.pdfDocument.getPage(pageNumber);
+    const viewportElement = $('#pageViewport'), natural = page.getViewport({ scale: 1 });
+    const available = Math.max(240, viewportElement.clientWidth - 50), fitScale = available / natural.width;
+    const scale = fitScale * state.zoom, viewport = page.getViewport({ scale });
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const canvas = document.createElement('canvas'), context = canvas.getContext('2d', { alpha: false });
+    canvas.width = Math.ceil(viewport.width * ratio); canvas.height = Math.ceil(viewport.height * ratio);
+    canvas.style.width = `${viewport.width}px`; canvas.style.height = `${viewport.height}px`;
+    const mount = $('#pageMount'); mount.style.width = `${viewport.width}px`; mount.style.height = `${viewport.height}px`;
+    mount.replaceChildren(canvas); state.canvas = canvas;
+    state.renderTask = page.render({ canvasContext: context, viewport, transform: ratio === 1 ? null : [ratio, 0, 0, ratio, 0, 0] });
+    try { await state.renderTask.promise; }
+    catch (error) { if (error?.name === 'RenderingCancelledException') return; throw error; }
+    $('#pageInput').value = String(pageNumber); $('#pageInput').max = String(state.pdfDocument.numPages);
+    $('#pageTotal').textContent = `/ ${state.pdfDocument.numPages}`;
+    $('#prevPage').disabled = pageNumber <= 1; $('#nextPage').disabled = pageNumber >= state.pdfDocument.numPages;
+    $('#zoomLabel').textContent = state.zoom === 1 ? 'Fit width' : `${Math.round(state.zoom * 100)}%`;
+    $('#readerStatus').textContent = `${state.activeBook.title} · Page ${pageNumber} of ${state.pdfDocument.numPages}`;
+    await saveProgress(); if (state.ocrEnabled) runOcrForCurrentPage();
+  }
+
+  async function goToPage(page) {
+    if (!state.pdfDocument) return;
+    state.page = Math.max(1, Math.min(state.pdfDocument.numPages, Number(page) || 1));
+    await renderPage();
+  }
+
+  async function runOcrForCurrentPage() {
+    if (!state.ocrEnabled || !state.canvas || !state.activeBook || !state.pdfDocument) return;
+    const run = ++state.ocrRun; state.activeOcrProgressRun = run;
+    $('#readerStatus').textContent = 'Preparing Arabic recognition…';
+    try {
+      const worker = await getOcrWorker();
+      if (run !== state.ocrRun || !state.canvas) return;
+      const canvas = state.canvas;
+      const result = await worker.recognize(canvas);
+      if (run !== state.ocrRun || canvas !== state.canvas) return;
+      const words = (result.data.words || []).filter(word => /[\u0600-\u06FF]/.test(word.text || '') && word.bbox);
+      const layer = document.createElement('div'); layer.className = 'ocr-layer';
+      const rect = canvas.getBoundingClientRect();
+      const sx = canvas.clientWidth / canvas.width, sy = canvas.clientHeight / canvas.height;
+      for (const item of words) {
+        const node = document.createElement('button'); node.type = 'button'; node.className = 'ocr-word';
+        node.textContent = item.text;
+        const x = item.bbox.x0 * sx, y = item.bbox.y0 * sy, width = (item.bbox.x1 - item.bbox.x0) * sx, height = (item.bbox.y1 - item.bbox.y0) * sy;
+        node.style.left = `${x}px`; node.style.top = `${y}px`; node.style.width = `${Math.max(9, width)}px`;
+        node.style.height = `${Math.max(10, height)}px`; node.style.fontSize = `${Math.max(9, Math.min(22, height * .8))}px`;
+        node.addEventListener('click', () => lookupWord(item.text, node)); layer.append(node);
+      }
+      $('#pageMount').append(layer);
+      $('#readerStatus').textContent = `Recognised ${words.length} Arabic word regions on this page. Tap a word to look it up.`;
+    } catch (error) { console.error('Arabic OCR failed:', error); $('#readerStatus').textContent = 'Arabic OCR could not start. Check your connection and try again.'; notify('Arabic recognition failed.'); }
+  }
+
+  async function lookupWord(rawWord, node) {
+    document.querySelectorAll('.ocr-word.selected').forEach(item => item.classList.remove('selected'));
+    node.classList.add('selected');
+    const key = vocabKey(rawWord), entries = await loadVocab();
+    const found = entries.find(item => item.key === key || vocabKey(item.word) === key);
+    const panel = $('#wordPanel'); panel.replaceChildren();
+    const word = document.createElement('div'); word.className = 'lookup-word'; word.dir = 'rtl'; word.textContent = rawWord; panel.append(word);
+    if (found) {
+      const meaning = document.createElement('div'); meaning.className = 'lookup-meaning'; meaning.textContent = found.translation; panel.append(meaning);
+      if (found.root) { const label = document.createElement('div'); label.className = 'lookup-label'; label.textContent = 'ROOT'; const root = document.createElement('div'); root.className = 'lookup-root'; root.dir = 'rtl'; root.textContent = found.root; panel.append(label, root); }
+      if (found.note) { const note = document.createElement('p'); note.className = 'lookup-note'; note.textContent = found.note; panel.append(note); }
+      const source = document.createElement('p'); source.className = 'lookup-state'; source.textContent = `Saved in your vocabulary · ${found.source || 'Personal glossary'}`; panel.append(source);
+      const edit = document.createElement('button'); edit.className = 'button outline'; edit.textContent = 'Edit entry'; edit.addEventListener('click', () => openWordDialog(found)); panel.append(edit);
+    } else {
+      const hint = document.createElement('p'); hint.className = 'lookup-state'; hint.textContent = 'This word is not in your vocabulary yet. OCR can make spelling mistakes, so check it before saving.'; panel.append(hint);
+      const add = document.createElement('button'); add.className = 'button primary'; add.textContent = 'Add meaning'; add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
+    }
+  }
+
+  async function renderDictionary() {
+    const entries = await loadVocab(), query = ($('#dictSearch').value || '').trim().toLowerCase();
+    const filtered = entries.filter(entry => `${entry.word} ${entry.translation} ${entry.root}`.toLowerCase().includes(query));
+    $('#dictStats').textContent = `${entries.length} saved words · ${filtered.length} shown`;
+    $('#dictRows').replaceChildren(); $('#dictEmpty').style.display = filtered.length ? 'none' : 'block';
+    for (const entry of filtered) {
+      const row = document.createElement('tr');
+      const cells = [entry.word, entry.translation, entry.root || '—', entry.source || 'Personal'];
+      cells.forEach((value, index) => {
+        const cell = document.createElement('td'); cell.textContent = value;
+        if (index === 0) { cell.className = 'arabic-cell'; cell.dir = 'rtl'; }
+        if (index === 2) cell.className = 'root-cell';
+        row.append(cell);
+      });
+      const actions = document.createElement('td');
+      const edit = document.createElement('button'); edit.className = 'row-action'; edit.textContent = 'Edit'; edit.addEventListener('click', () => openWordDialog(entry));
+      const remove = document.createElement('button'); remove.className = 'row-action'; remove.textContent = ' ×'; remove.addEventListener('click', async () => {
+        if (await confirmAction('Remove word?', `Remove ${entry.word} from your vocabulary?`)) { await removeVocab(entry.key); renderDictionary(); }
+      });
+      actions.append(edit, remove); row.append(actions); $('#dictRows').append(row);
+    }
+  }
+
+  function openWordDialog(entry = {}) {
+    $('#wordDialogTitle').textContent = entry.key ? 'Edit vocabulary' : 'Add a word';
+    $('#wordArabic').value = entry.word || ''; $('#wordMeaning').value = entry.translation || '';
+    $('#wordRoot').value = entry.root || ''; $('#wordType').value = entry.type || '';
+    $('#wordNote').value = entry.note || ''; $('#wordForm').dataset.originalKey = entry.key || '';
+    $('#wordDialog').showModal();
+  }
+
+  async function confirmAction(title, message) {
+    $('#confirmTitle').textContent = title; $('#confirmMessage').textContent = message;
+    const dialog = $('#confirmDialog'); dialog.showModal();
+    return new Promise(resolve => {
+      const finish = value => { dialog.removeEventListener('close', onClose); resolve(value); };
+      const onClose = () => finish(dialog.returnValue === 'confirm');
+      dialog.addEventListener('close', onClose, { once: true });
+    });
+  }
+
+  function downloadJson(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
+  }
+
+  async function importVocabFile(file, legacy = false) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      let entries;
+      if (legacy) {
+        const match = text.match(/(?:window\.)?DICT\s*=\s*(\{[\s\S]*?\})\s*;?\s*(?:\/\/.*)?$/);
+        if (!match) throw new Error('Could not find a DICT object in this file.');
+        const parsed = JSON.parse(match[1]);
+        entries = (parsed.E || []).map(item => ({ word: item.a || item.A || item.w, translation: item.e || item.E || item.m, root: item.r || '', note: item.n || '' }));
+      } else {
+        const parsed = JSON.parse(text); entries = Array.isArray(parsed) ? parsed : parsed.entries;
+      }
+      if (!Array.isArray(entries)) throw new Error('This JSON does not contain a vocabulary entries array.');
+      const result = await bulkImportVocab(entries, legacy ? `Imported from ${file.name}` : 'Imported JSON');
+      notify(`Imported ${result.added}; skipped ${result.skipped} duplicates or incomplete entries.`);
+      await renderDictionary();
+    } catch (error) { console.error(error); notify(error.message || 'Could not import this file.'); }
+  }
+
+  async function exportVocab() {
+    const entries = await loadVocab();
+    downloadJson({ schema: 'sirareader-vocab', version: 1, entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })) }, 'sirareader-vocabulary.json');
+  }
+
+  function attachEvents() {
+    ['addPdfTop', 'addPdfHero', 'addPdfEmpty'].forEach(id => $(`#${id}`).addEventListener('click', () => $('#pdfInput').click()));
+    $('#pdfInput').addEventListener('change', async event => { await addPdfFiles(event.target.files); event.target.value = ''; });
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => showView(button.dataset.go)));
+    $('#backToLibrary').addEventListener('click', leaveReader);
+    $('#prevPage').addEventListener('click', () => goToPage(state.page - 1));
+    $('#nextPage').addEventListener('click', () => goToPage(state.page + 1));
+    $('#pageInput').addEventListener('change', event => goToPage(event.target.value));
+    $('#zoomIn').addEventListener('click', () => { state.zoom = Math.min(2.5, state.zoom + .15); renderPage(); });
+    $('#zoomOut').addEventListener('click', () => { state.zoom = Math.max(.55, state.zoom - .15); renderPage(); });
+    $('#ocrButton').addEventListener('click', () => {
+      state.ocrEnabled = !state.ocrEnabled;
+      $('#ocrButton').classList.toggle('active', state.ocrEnabled);
+      $('#ocrButton').textContent = state.ocrEnabled ? 'OCR enabled' : 'Recognise Arabic words';
+      if (state.ocrEnabled) runOcrForCurrentPage();
+      else { state.ocrRun++; $('#pageMount .ocr-layer')?.remove(); $('#readerStatus').textContent = 'Arabic recognition paused.'; }
+    });
+    $('#downloadPdf').addEventListener('click', async () => {
+      if (!state.activeBook) return;
+      const url = URL.createObjectURL(state.activeBook.blob), link = document.createElement('a');
+      link.href = url; link.download = state.activeBook.name; link.click(); URL.revokeObjectURL(url);
+    });
+    $('#removePdf').addEventListener('click', async () => {
+      if (!state.activeBook || !(await confirmAction('Remove PDF?', 'This removes the PDF from this browser only.'))) return;
+      await dbRequest(BOOKS, 'readwrite', 'delete', state.activeBook.id); await leaveReader(); notify('PDF removed from this browser.');
+    });
+    $('#dictSearch').addEventListener('input', renderDictionary);
+    $('#addWordBtn').addEventListener('click', () => openWordDialog());
+    $('#exportVocab').addEventListener('click', exportVocab);
+    $('#importVocab').addEventListener('change', event => { importVocabFile(event.target.files[0]); event.target.value = ''; });
+    $('#importLegacy').addEventListener('change', event => { importVocabFile(event.target.files[0], true); event.target.value = ''; });
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
+    $('#wordForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget, oldKey = form.dataset.originalKey;
+      try {
+        if (oldKey && oldKey !== vocabKey($('#wordArabic').value)) await removeVocab(oldKey);
+        await saveVocab({ word: $('#wordArabic').value, translation: $('#wordMeaning').value, root: $('#wordRoot').value, type: $('#wordType').value, note: $('#wordNote').value });
+        $('#wordDialog').close(); notify('Vocabulary entry saved.'); await renderDictionary();
+      } catch (error) { notify(error.message); }
+    });
+  }
+
+  async function init() {
+    attachEvents();
+    try { await openDatabase(); await seedVocab(); await loadVocab(); await renderLibrary(); }
+    catch (error) { console.error(error); notify(error.message || 'Could not initialise local storage.'); }
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
