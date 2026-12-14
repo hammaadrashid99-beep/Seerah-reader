@@ -182,3 +182,9 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .attached-breakdown{font:700 24px var(--ar);direction:rtl;text-align:right;color:var(--green)}
 .explorer-empty{padding:17px 10px}
 @media(max-width:760px){.explorer-grid{grid-template-columns:1fr}.explorer-sidebar{min-height:150px}.root-results{max-height:240px}.explorer-intro{align-items:flex-start;flex-direction:column}.vocab-subnav{width:100%}.vocab-tab{flex:1;padding:9px 7px;font-size:10px}}
+
+
+.verb-pronoun{display:inline-flex;align-items:center;width:max-content;max-width:100%;border-radius:99px;background:#e8f0e9;color:#3c6652;padding:3px 7px;font-size:9px;font-weight:700;margin-bottom:5px}
+.verb-form-note{color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px}
+.dictionary-source-link{display:block;width:max-content;max-width:100%;color:#376b54;font-size:11px;text-decoration:underline;text-underline-offset:3px;margin-top:10px;line-height:1.5}
+.dictionary-source-link:hover{color:#1f4536}
