@@ -80,3 +80,20 @@ SiraReader is not affiliated with or endorsed by the authors of those projects.
 ### Importing your previous vocabulary
 
 If you have a local copy of the previous website's `dict.js` file, choose **Vocabulary → Import old dict.js** and select that file. SiraReader reads its vocabulary entries into the current browser's IndexedDB and leaves the source file unchanged. This importer is included for migration convenience; the legacy dictionary itself is deliberately not bundled or automatically fetched. Keep the imported dataset private unless you can confirm its redistribution rights.
+
+
+## Roots and verb-form explorer
+
+The Vocabulary area can group locally imported entries by their supplied root and display the word family. The verb explorer classifies entries using the tense and morphology labels present in the imported dictionary (for example, past, present, imperative, jussive, subjunctive, maṣdar, active participle, and passive participle). It displays available entries only; it does not invent missing conjugations.
+
+The word lookup also offers a cautious attached-pronoun suggestion when removing a common suffix produces a base form that is already present in the local vocabulary. This is heuristic assistance, not a full morphological parse, and should be checked against context.
+
+### Research and dictionary sources
+
+- [Arabic-WebsiteHR dictionary importer](https://github.com/hammaadrashid99-beep/Arabic-WebsiteHR): imported locally by the user; not redistributed by this repository.
+- [CAMeL Morph](https://github.com/CAMeL-Lab/camel_morph): MSA morphological data, with the published v1.0 database identified by its authors as CC BY 4.0. The full database is large and requires a compatible morphology engine; it is not currently bundled into this static app.
+- [Arabic WordNet 4.0](https://github.com/Salah-Sal/arabic-wordnet-v4): CC BY 4.0 lexical-semantic dataset. Its definitions and structure are not equivalent to a Hans Wehr Arabic-English dictionary, so it is not presented as one here.
+- [Arramooz](https://github.com/linuxscout/arramooz): an Arabic morphology dictionary distributed under GPL; its data is not bundled here.
+- Hans Wehr is a copyrighted dictionary. This project links to references rather than copying its entries.
+
+The currently implemented family and conjugation views rely on roots and grammatical notes in the vocabulary imported into the browser. If an imported dataset lacks roots or verb labels, the corresponding explorer will have less coverage.
