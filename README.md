@@ -1,0 +1,82 @@
+# SiraReader — قارئ السيرة
+
+A focused, static Arabic PDF reader with on-demand Arabic OCR and a reusable personal vocabulary bank.
+
+## Features
+
+- Add multiple PDF files to a private, browser-local library (IndexedDB).
+- Open long PDFs one page at a time, with page navigation, fit-to-width, zoom, and resume-at-last-page.
+- Run Arabic OCR only when requested, on the page currently being read.
+- Tap a recognised Arabic word to open the lookup panel.
+- See a starter glossary of common Seerah terms; add, edit, and remove your own definitions.
+- Vocabulary saved once is available for every PDF opened in this browser.
+- Export and import a portable JSON vocabulary file.
+- Optional importer for a locally selected `dict.js` file from the reader that inspired this project. The dictionary data is not bundled in this repository; import only material you have permission to use.
+
+## Run locally
+
+Because this app fetches JSON and loads PDF/OCR libraries, serve the folder over HTTP rather than opening `index.html` as a `file://` URL.
+
+For example, with Python installed:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+For GitHub Pages, publish the repository's `main` branch from `/(root)`.
+
+## Data and privacy
+
+- PDF files and glossary entries are kept in the current browser's IndexedDB.
+- PDFs are not uploaded to this repository or sent to a SiraReader server.
+- PDF.js receives the local PDF bytes in the browser.
+- Tesseract.js downloads its JavaScript runtime and Arabic language data from the configured CDNs when OCR is first enabled. OCR runs locally in the browser after those assets load.
+- Browser storage can be cleared by the browser or operating system. Export your vocabulary regularly if it matters to you.
+- The app has no cloud account or sync service.
+
+## OCR notes
+
+OCR results are estimates. Scan quality, page contrast, font, calligraphy, diacritics, and page layout affect recognition. The reader only recognises the current page when you press **Recognise Arabic words**. It creates clickable word regions over the original page image. The page itself is not modified. Check the recognised spelling before saving a new glossary entry.
+
+## Vocabulary format
+
+Exported files use this structure:
+
+```json
+{
+  "schema": "sirareader-vocab",
+  "version": 1,
+  "entries": [
+    {
+      "word": "الهِجْرَةُ",
+      "translation": "migration; the Hijrah",
+      "root": "ه ج ر",
+      "type": "Noun",
+      "note": "A migration.",
+      "source": "Personal glossary"
+    }
+  ]
+}
+```
+
+The app also accepts a locally selected legacy `dict.js` file in the original site's `window.DICT` format, extracting its vocabulary entry array into the user's local glossary. It does not fetch or embed that dictionary automatically.
+
+## Attribution and licence
+
+SiraReader is an independent implementation inspired by the Arabic reading and tap-to-look-up experience in [Arabic-Website](https://github.com/ahmadar080608-cloud/Arabic-Website) by [@ahmadar080608-cloud](https://github.com/ahmadar080608-cloud). The original project is credited as inspiration. SiraReader does not copy or redistribute its source files or its dictionary dataset. The original repository did not have a repository-level licence file when checked; therefore this project does not assume that its code or vocabulary may be reused.
+
+The SiraReader code and the small starter glossary in this repository are released under the MIT License in `LICENSE`.
+
+Third-party components are loaded from their respective CDNs and retain their own licences:
+
+- [Mozilla PDF.js](https://github.com/mozilla/pdf.js) — Apache-2.0.
+- [Tesseract.js](https://github.com/naptha/tesseract.js) — Apache-2.0.
+- Arabic OCR language data is downloaded from the Tesseract.js language-data endpoint; see the upstream [tessdata](https://github.com/tesseract-ocr/tessdata) project for language-data details.
+
+SiraReader is not affiliated with or endorsed by the authors of those projects.
+
+### Importing your previous vocabulary
+
+If you have a local copy of the previous website's `dict.js` file, choose **Vocabulary → Import old dict.js** and select that file. SiraReader reads its vocabulary entries into the current browser's IndexedDB and leaves the source file unchanged. This importer is included for migration convenience; the legacy dictionary itself is deliberately not bundled or automatically fetched. Keep the imported dataset private unless you can confirm its redistribution rights.
