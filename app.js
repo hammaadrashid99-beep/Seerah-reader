@@ -78,6 +78,16 @@
   }
   const vocabKey = word => normaliseArabic(word);
 
+  // Arabic conjunctions may be attached to a word without spaces.
+  // Try the exact OCR form first, then a conservative conjunction-stripped form.
+  function vocabLookupKeys(word) {
+    const primary = vocabKey(word);
+    const keys = [primary];
+    const withoutConjunction = primary.replace(/^[وف](?=.{3,}$)/, '');
+    if (withoutConjunction && withoutConjunction !== primary) keys.push(withoutConjunction);
+    return keys;
+  }
+
   function starterEntries() {
     return fetch('data/starter-vocab.json', { cache: 'no-store' }).then(response => {
       if (!response.ok) throw new Error('Could not load starter glossary.');
@@ -341,8 +351,8 @@
   async function lookupWord(rawWord, node) {
     document.querySelectorAll('.ocr-word.selected').forEach(item => item.classList.remove('selected'));
     node.classList.add('selected');
-    const key = vocabKey(rawWord), entries = await loadVocab();
-    const found = entries.find(item => item.key === key || vocabKey(item.word) === key);
+    const candidateKeys = new Set(vocabLookupKeys(rawWord)), entries = await loadVocab();
+    const found = entries.find(item => candidateKeys.has(vocabKey(item.word)));
     const panel = $('#wordPanel'); panel.replaceChildren();
     const word = document.createElement('div'); word.className = 'lookup-word'; word.dir = 'rtl'; word.textContent = rawWord; panel.append(word);
     if (found) {
@@ -352,7 +362,7 @@
       const source = document.createElement('p'); source.className = 'lookup-state'; source.textContent = `Saved in your vocabulary · ${found.source || 'Personal glossary'}`; panel.append(source);
       const edit = document.createElement('button'); edit.className = 'button outline'; edit.textContent = 'Edit entry'; edit.addEventListener('click', () => openWordDialog(found)); panel.append(edit);
     } else {
-      const hint = document.createElement('p'); hint.className = 'lookup-state'; hint.textContent = 'This word is not in your vocabulary yet. OCR can make spelling mistakes, so check it before saving.'; panel.append(hint);
+      const hint = document.createElement('p'); hint.className = 'lookup-state'; hint.textContent = 'This form was not found in the vocabulary loaded on this device. The starter list is small; import your previous dict.js from Vocabulary → Import old dict.js for a much larger word bank. OCR can also make spelling mistakes.'; panel.append(hint);
       const add = document.createElement('button'); add.className = 'button primary'; add.textContent = 'Add meaning'; add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
     }
   }
