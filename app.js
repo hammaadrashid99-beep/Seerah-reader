@@ -130,7 +130,7 @@
   }
 
   async function bulkImportVocab(list, sourceName) {
-    const existing = await dbRequest(VOCAB, 'readonly', 'getAll);
+    const existing = await dbRequest(VOCAB, 'readonly', 'getAll');
     const seen = new Set(existing.map(item => item.key));
     const db = await openDatabase();
     let added = 0, skipped = 0;
@@ -179,7 +179,7 @@
   }
 
   async function renderLibrary() {
-    const books = (await dbRequest(BOOKS, 'readonly', 'getAll)) || [];
+    const books = (await dbRequest(BOOKS, 'readonly', 'getAll')) || [];
     books.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     $('#bookCount').textContent = `${books.length} book${books.length === 1 ? '' : 's'}`;
     $('#emptyState').hidden = books.length > 0;
@@ -427,6 +427,16 @@
   async function exportVocab() {
     const entries = await loadVocab();
     downloadJson({ schema: 'sirareader-vocab', version: 1, entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })) }, 'sirareader-vocabulary.json');
+  }
+
+
+  async function leaveReader() {
+    await saveProgress().catch(error => console.warn('Could not save reading progress:', error));
+    closeReaderState();
+    $('#reader').classList.add('hidden');
+    $('.shell').classList.remove('hidden');
+    showView('library');
+    await renderLibrary();
   }
 
   function attachEvents() {
