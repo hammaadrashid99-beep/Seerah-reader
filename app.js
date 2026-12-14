@@ -80,7 +80,7 @@
 
   function normaliseRoot(value) {
     return String(value || '').normalize('NFC')
-      .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, '')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
       .replace(/[^ء-ي]/g, '');
   }
@@ -108,7 +108,11 @@
   ];
 
   function findAttachedPronoun(rawWord, entries) {
-    const normalised = normaliseArabic(rawWord);
+    // Preserve ة here so a feminine ending is not mistaken for the pronoun ه.
+    const normalised = String(rawWord || '').normalize('NFC')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
     for (const item of ATTACHED_PRONOUNS) {
       if (!normalised.endsWith(item.suffix)) continue;
       const stem = normalised.slice(0, -item.suffix.length);
