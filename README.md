@@ -94,6 +94,7 @@ The word lookup also offers a cautious attached-pronoun suggestion when removing
 - [CAMeL Morph](https://github.com/CAMeL-Lab/camel_morph): MSA morphological data, with the published v1.0 database identified by its authors as CC BY 4.0. The full database is large and requires a compatible morphology engine; it is not currently bundled into this static app.
 - [Arabic WordNet 4.0](https://github.com/Salah-Sal/arabic-wordnet-v4): CC BY 4.0 lexical-semantic dataset. Its definitions and structure are not equivalent to a Hans Wehr Arabic-English dictionary, so it is not presented as one here.
 - [Arramooz](https://github.com/linuxscout/arramooz): an Arabic morphology dictionary distributed under GPL; its data is not bundled here.
+- [Arabic Almanac](https://www.ejtaal.net/) provides root-based access to Hans Wehr, Lane's Lexicon, Hava and other dictionaries. Use it as an external reference by searching for the root; SiraReader does not reproduce the copyrighted entries or page images.
 - Hans Wehr is a copyrighted dictionary. This project links to references rather than copying its entries.
 
 The currently implemented family and conjugation views rely on roots and grammatical notes in the vocabulary imported into the browser. If an imported dataset lacks roots or verb labels, the corresponding explorer will have less coverage.
