@@ -1,0 +1,11 @@
+{
+  "name": "sira-reader",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Private Arabic PDF reader with on-demand Arabic OCR and a reusable personal vocabulary bank.",
+  "scripts": {
+    "check": "node --check app.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
