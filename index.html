@@ -55,21 +55,51 @@
       <div class="page-heading">
         <p class="eyebrow">YOUR GROWING WORD BANK</p>
         <h1>Vocabulary <em>المُفْرَدَات</em></h1>
-        <p>Every word you save here can be looked up while reading any of your PDFs.</p>
+        <p>Look up words, explore their roots, and review the verb forms in your imported dictionary.</p>
       </div>
-      <div class="dictionary-toolbar">
-        <label class="search-box"><span>⌕</span><input id="dictSearch" type="search" placeholder="Search Arabic or English…" autocomplete="off"></label>
-        <button id="addWordBtn" class="button primary">＋ Add word</button>
-        <button id="exportVocab" class="button outline">Export JSON</button>
-        <label class="button outline file-button">Import words<input id="importVocab" type="file" accept=".json,application/json" hidden></label>
-        <label class="button outline file-button">Import old dict.js<input id="importLegacy" type="file" accept=".js,text/javascript,.txt" hidden></label>
+      <div class="vocab-subnav">
+        <button class="vocab-tab active" data-vocab-tab="words">Word list</button>
+        <button class="vocab-tab" data-vocab-tab="roots">Roots & word families</button>
+        <button class="vocab-tab" data-vocab-tab="verbs">Verb forms</button>
       </div>
-      <div id="dictStats" class="dict-stats"></div>
-      <div class="table-wrap">
-        <table class="vocab-table"><thead><tr><th>Arabic</th><th>Meaning</th><th>Root</th><th>Source</th><th></th></tr></thead><tbody id="dictRows"></tbody></table>
+
+      <div id="vocabWordsPanel" class="vocab-tab-panel active">
+        <div class="dictionary-toolbar">
+          <label class="search-box"><span>⌕</span><input id="dictSearch" type="search" placeholder="Search Arabic or English…" autocomplete="off"></label>
+          <button id="addWordBtn" class="button primary">＋ Add word</button>
+          <button id="exportVocab" class="button outline">Export JSON</button>
+          <label class="button outline file-button">Import words<input id="importVocab" type="file" accept=".json,application/json" hidden></label>
+          <label class="button outline file-button">Import old dict.js<input id="importLegacy" type="file" accept=".js,text/javascript,.txt" hidden></label>
+        </div>
+        <div id="dictStats" class="dict-stats"></div>
+        <div class="table-wrap">
+          <table class="vocab-table"><thead><tr><th>Arabic</th><th>Meaning</th><th>Root</th><th>Source</th><th></th></tr></thead><tbody id="dictRows"></tbody></table>
+        </div>
+        <div id="dictEmpty" class="empty-state compact"><h3>No matching words</h3><p>Try another search or add a word from the page you are reading.</p></div>
+        <p class="small-note">For the fullest current vocabulary set, import dict.js from your earlier Arabic-WebsiteHR repository. The starter list alone is only 67 sample terms.</p>
       </div>
-      <div id="dictEmpty" class="empty-state compact"><h3>No matching words</h3><p>Try another search or add a word from the page you are reading.</p></div>
-      <p class="small-note">The starter glossary contains only 67 sample terms. For a much larger word bank, download dict.js from the root of your earlier Arabic-WebsiteHR repository, then choose Import old dict.js above. This imports the entries into this browser only; do not commit that dictionary file to this public repository unless you have permission to redistribute it.</p>
+
+      <div id="vocabRootsPanel" class="vocab-tab-panel">
+        <div class="explorer-intro"><div><p class="eyebrow">ROOT INDEX</p><h2>Explore word families</h2><p>Choose a root to see every imported word connected to it.</p></div><div id="rootCount" class="dict-stats"></div></div>
+        <div class="explorer-grid">
+          <div class="explorer-sidebar">
+            <input id="rootSearch" class="explorer-search" type="search" placeholder="Search a root or word…">
+            <div id="rootResults" class="root-results"></div>
+          </div>
+          <div id="rootDetail" class="explorer-detail"><div class="explorer-placeholder"><b>ج ذ ر</b><p>Select a root to explore related words.</p></div></div>
+        </div>
+      </div>
+
+      <div id="vocabVerbsPanel" class="vocab-tab-panel">
+        <div class="explorer-intro"><div><p class="eyebrow">SARF / CONJUGATION</p><h2>Verb forms</h2><p>Past, present, imperative and other forms grouped by root.</p></div><div id="verbRootCount" class="dict-stats"></div></div>
+        <div class="explorer-grid">
+          <div class="explorer-sidebar">
+            <input id="verbSearch" class="explorer-search" type="search" placeholder="Search verb or root…">
+            <div id="verbRootResults" class="root-results"></div>
+          </div>
+          <div id="verbDetail" class="explorer-detail"><div class="explorer-placeholder"><b>كَتَبَ</b><p>Select a root to inspect the conjugations already present in your imported dictionary.</p></div></div>
+        </div>
+      </div>
     </section>
 
     <section id="aboutView" class="view">
