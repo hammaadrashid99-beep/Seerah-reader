@@ -85,6 +85,14 @@
       .replace(/[^ء-ي]/g, '');
   }
 
+  function extractPronounLabel(note) {
+    const value = String(note || '');
+    const quoted = value.match(/[“"]([^”"]+)[”"]/);
+    if (quoted) return quoted[1].replace(/\\s+form$/i, '').trim();
+    if (/\\bplural\\b/i.test(value)) return 'plural';
+    return '';
+  }
+
   function classifyMorphology(entry) {
     const note = String(entry.note || '').toLowerCase();
     if (/past tense|past of|ماض/.test(note)) return 'past';
@@ -534,6 +542,9 @@
     detail.append(makeElement('p', 'eyebrow', 'ROOT FAMILY'));
     detail.append(makeElement('h3', 'root-detail-heading', root));
     detail.append(makeElement('p', 'small-note', `${entries.length} imported entries sharing this root. Related forms are grouped from the dictionary you imported; they are not generated guesses.`));
+    const reference = makeElement('a', 'dictionary-source-link', 'Compare this root in Arabic Almanac (Hans Wehr, Lane and Hava)');
+    reference.href = 'https://www.ejtaal.net/'; reference.target = '_blank'; reference.rel = 'noopener noreferrer';
+    detail.append(reference);
     const sorted = [...entries].sort((a,b) => a.word.localeCompare(b.word, 'ar'));
     const list = makeElement('div', 'root-family-list');
     for (const entry of sorted) {
@@ -592,8 +603,10 @@
         const row = makeElement('div', 'verb-form-row');
         row.append(makeElement('div', 'verb-form-ar', entry.word));
         const info = makeElement('div', 'verb-form-info');
+        const person = extractPronounLabel(entry.note);
+        if (person) info.append(makeElement('span', 'verb-pronoun', `Pronoun: ${person}`));
         info.append(makeElement('b', '', entry.translation));
-        if (entry.note) info.append(makeElement('small', '', entry.note));
+        if (entry.note) info.append(makeElement('small', 'verb-form-note', entry.note));
         row.append(info); table.append(row);
       }
       section.append(table); detail.append(section);
