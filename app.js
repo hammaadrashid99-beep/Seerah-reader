@@ -88,8 +88,8 @@
   function extractPronounLabel(note) {
     const value = String(note || '');
     const quoted = value.match(/[“"]([^”"]+)[”"]/);
-    if (quoted) return quoted[1].replace(/\\s+form$/i, '').trim();
-    if (/\\bplural\\b/i.test(value)) return 'plural';
+    if (quoted) return quoted[1].replace(/\s+form$/i, '').trim();
+    if (/\bplural\b/i.test(value)) return 'plural';
     return '';
   }
 
@@ -430,6 +430,11 @@
       panel.append(makeElement('p', 'lookup-state', 'This exact form was not found in your loaded vocabulary. Check the OCR spelling, or add your own meaning.'));
       const add = makeElement('button', 'button primary', 'Add meaning');
       add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
+      const wiktionary = makeElement('a', 'dictionary-source-link', 'Check this word in Wiktionary');
+      wiktionary.href = `https://en.wiktionary.org/wiki/${encodeURIComponent(rawWord)}`;
+      wiktionary.target = '_blank'; wiktionary.rel = 'noopener noreferrer'; panel.append(wiktionary);
+      const almanac = makeElement('a', 'dictionary-source-link', 'Search root-based dictionaries (Hans Wehr / Lane)');
+      almanac.href = 'https://www.ejtaal.net/'; almanac.target = '_blank'; almanac.rel = 'noopener noreferrer'; panel.append(almanac);
     }
     if (found?.root) {
       const section = makeElement('div', 'morphology-card');
