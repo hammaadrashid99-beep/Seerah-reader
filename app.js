@@ -489,9 +489,10 @@
     }
   }
 
-  function showVocabTab(name) {
+  async function showVocabTab(name) {
     const names = ['words', 'roots', 'verbs'];
     if (!names.includes(name)) return;
+    await loadVocab();
     names.forEach(tab => {
       document.querySelectorAll('[data-vocab-tab]').forEach(button => button.classList.toggle('active', button.dataset.vocabTab === name));
       const panel = document.getElementById(`vocab${tab[0].toUpperCase() + tab.slice(1)}Panel`);
