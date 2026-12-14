@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152a25">
+  <meta name="description" content="A private Arabic PDF reader with on-demand Arabic OCR, tap-to-translate vocabulary, and a reusable personal glossary.">
+  <title>SiraReader — قارئ السيرة</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#library" aria-label="SiraReader home">
+      <span class="brand-mark">س</span>
+      <span><strong>SiraReader</strong><small>قارئ السيرة · Arabic PDF reader</small></span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="library">My library</button>
+      <button class="nav-btn" data-view="dictionary">Vocabulary</button>
+      <button class="nav-btn" data-view="about">About</button>
+    </nav>
+    <button id="addPdfTop" class="button primary">＋ Add PDF</button>
+  </header>
+
+  <main class="shell">
+    <section id="libraryView" class="view active">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">YOUR PRIVATE READING DESK</p>
+          <h1>Read Arabic. <em>Understand more.</em></h1>
+          <p class="hero-copy">Keep your PDFs in one place, recognise Arabic words on scanned pages, and build a vocabulary bank that follows you from book to book.</p>
+          <div class="hero-actions">
+            <button id="addPdfHero" class="button primary">＋ Add your first PDF</button>
+            <button class="button subtle" data-go="dictionary">Open vocabulary</button>
+          </div>
+        </div>
+        <div class="hero-ar" aria-hidden="true"><span>اقْرَأْ</span><small>وَتَعَلَّمْ</small><i></i></div>
+      </div>
+
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR DEVICE</p><h2>My library</h2></div>
+        <span id="bookCount" class="muted-count">0 books</span>
+      </div>
+      <div id="bookGrid" class="book-grid"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">📖</div>
+        <h3>Your reading shelf is empty</h3>
+        <p>Add a PDF to start. Your files stay in this browser and are not uploaded to a server.</p>
+        <button id="addPdfEmpty" class="button outline">Choose a PDF</button>
+      </div>
+      <div class="privacy-strip"><span class="privacy-dot"></span><span><b>Private by design.</b> PDFs and your personal vocabulary are stored locally in this browser. Export your vocabulary to move it to another device.</span></div>
+    </section>
+
+    <section id="dictionaryView" class="view">
+      <div class="page-heading">
+        <p class="eyebrow">YOUR GROWING WORD BANK</p>
+        <h1>Vocabulary <em>المُفْرَدَات</em></h1>
+        <p>Every word you save here can be looked up while reading any of your PDFs.</p>
+      </div>
+      <div class="dictionary-toolbar">
+        <label class="search-box"><span>⌕</span><input id="dictSearch" type="search" placeholder="Search Arabic or English…" autocomplete="off"></label>
+        <button id="addWordBtn" class="button primary">＋ Add word</button>
+        <button id="exportVocab" class="button outline">Export JSON</button>
+        <label class="button outline file-button">Import words<input id="importVocab" type="file" accept=".json,application/json" hidden></label>
+        <label class="button outline file-button">Import old dict.js<input id="importLegacy" type="file" accept=".js,text/javascript,.txt" hidden></label>
+      </div>
+      <div id="dictStats" class="dict-stats"></div>
+      <div class="table-wrap">
+        <table class="vocab-table"><thead><tr><th>Arabic</th><th>Meaning</th><th>Root</th><th>Source</th><th></th></tr></thead><tbody id="dictRows"></tbody></table>
+      </div>
+      <div id="dictEmpty" class="empty-state compact"><h3>No matching words</h3><p>Try another search or add a word from the page you are reading.</p></div>
+      <p class="small-note">The starter glossary is a small, independently written set of common Seerah terms. Add your own definitions as you read; they will be available in every later book.</p>
+    </section>
+
+    <section id="aboutView" class="view">
+      <div class="page-heading"><p class="eyebrow">ABOUT THIS PROJECT</p><h1>A focused space for <em>Arabic reading.</em></h1></div>
+      <div class="about-grid">
+        <article class="info-card"><span class="info-icon">▤</span><h3>Read your PDFs</h3><p>Open long or scanned Arabic books, move between pages, zoom, and resume where you left off.</p></article>
+        <article class="info-card"><span class="info-icon">⌕</span><h3>Recognise Arabic</h3><p>Run OCR on the page you are reading. Recognised words become tappable lookup targets.</p></article>
+        <article class="info-card"><span class="info-icon">✧</span><h3>Build one glossary</h3><p>Add a translation once. Your local vocabulary bank can be reused across all the books you add.</p></article>
+        <article class="info-card"><span class="info-icon">⇧</span><h3>Keep control</h3><p>PDFs and saved words stay in your browser. Export or import the glossary as JSON whenever you need.</p></article>
+      </div>
+      <div class="credit-card">
+        <p class="eyebrow">INSPIRATION & ATTRIBUTION</p>
+        <h3>Inspired by Arabic-Website</h3>
+        <p>This independent project was inspired by the Arabic reading and tap-to-look-up experience in <a href="https://github.com/ahmadar080608-cloud/Arabic-Website" target="_blank" rel="noopener">Arabic-Website by @ahmadar080608-cloud</a>. SiraReader is a fresh, focused implementation; it does not bundle that project's source files or dictionary dataset. The original repository did not contain a licence file when checked, so this project does not claim or assume permission to redistribute its code or vocabulary.</p>
+        <p class="small-note">PDF rendering uses Mozilla PDF.js. Arabic OCR uses Tesseract.js with Arabic language data. These libraries are loaded when needed; see README.md for links and licences.</p>
+      </div>
+    </section>
+  </main>
+
+  <section id="reader" class="reader hidden" aria-label="PDF reader">
+    <div class="reader-topline">
+      <button id="backToLibrary" class="text-button">← Library</button>
+      <div class="reader-book-title"><b id="readerTitle">Book</b><small id="readerMeta">PDF</small></div>
+      <div class="reader-top-actions"><button id="downloadPdf" class="button subtle small-button">Download</button><button id="removePdf" class="button danger-ghost small-button">Remove</button></div>
+    </div>
+    <div class="reader-toolbar">
+      <div class="page-controls">
+        <button id="prevPage" class="icon-button" aria-label="Previous page">‹</button>
+        <label>Page <input id="pageInput" type="number" min="1" value="1" aria-label="Page number"><span id="pageTotal">/ —</span></label>
+        <button id="nextPage" class="icon-button" aria-label="Next page">›</button>
+      </div>
+      <div class="reader-tools">
+        <button id="zoomOut" class="icon-button" aria-label="Zoom out">−</button>
+        <span id="zoomLabel" class="zoom-label">Fit width</span>
+        <button id="zoomIn" class="icon-button" aria-label="Zoom in">＋</button>
+        <button id="ocrButton" class="button accent small-button">Recognise Arabic words</button>
+      </div>
+    </div>
+    <div id="readerStatus" class="reader-status">Open a PDF to begin.</div>
+    <div class="reader-workspace">
+      <div id="pageViewport" class="page-viewport"><div id="pageMount" class="page-mount"></div></div>
+      <aside id="wordPanel" class="word-panel">
+        <div class="word-panel-empty"><span>✧</span><b>Word lookup</b><p>Tap an OCR-recognised Arabic word on the page to see its meaning, root, and saved vocabulary.</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <input id="pdfInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="wordDialog" class="app-dialog">
+    <form id="wordForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">ADD TO YOUR GLOSSARY</p><h2 id="wordDialogTitle">Add a word</h2></div><button type="button" class="close-dialog" data-close="wordDialog" aria-label="Close">×</button></div>
+      <label>Arabic word<input id="wordArabic" class="arabic-input" dir="rtl" required placeholder="الكَلِمَةُ"></label>
+      <label>English meaning<input id="wordMeaning" required placeholder="Meaning or short definition"></label>
+      <div class="form-row"><label>Root <input id="wordRoot" class="arabic-input" dir="rtl" placeholder="e.g. ك ت ب"></label><label>Part of speech <select id="wordType"><option value="">Not specified</option><option>Noun</option><option>Verb</option><option>Adjective</option><option>Particle</option><option>Phrase</option><option>Proper noun</option></select></label></div>
+      <label>Note (optional)<textarea id="wordNote" rows="2" placeholder="Context, usage, or a memory aid"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="button outline" data-close="wordDialog">Cancel</button><button id="saveWord" type="submit" class="button primary">Save word</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirmDialog" class="app-dialog narrow-dialog">
+    <form method="dialog"><div class="dialog-head"><h2 id="confirmTitle">Confirm</h2><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><p id="confirmMessage"></p><div class="dialog-actions"><button class="button outline" value="cancel">Cancel</button><button id="confirmYes" class="button danger" value="confirm">Confirm</button></div></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
