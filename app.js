@@ -5,10 +5,11 @@
   'use strict';
 
   const DB_NAME = 'siraReaderLocal';
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const BOOKS = 'books';
   const VOCAB = 'vocab';
   const LOOKUP_CACHE = 'lookupCache';
+  const CONTEXT_MEANINGS = 'contextMeanings';
   const PDFJS_VERSION = '3.11.174';
   const TESSERACT_VERSION = '5.1.1';
   const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
@@ -44,6 +45,7 @@
         if (!db.objectStoreNames.contains(BOOKS)) db.createObjectStore(BOOKS, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(VOCAB)) db.createObjectStore(VOCAB, { keyPath: 'key' });
         if (!db.objectStoreNames.contains(LOOKUP_CACHE)) db.createObjectStore(LOOKUP_CACHE, { keyPath: 'key' });
+        if (!db.objectStoreNames.contains(CONTEXT_MEANINGS)) db.createObjectStore(CONTEXT_MEANINGS, { keyPath: 'id' });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
@@ -526,6 +528,191 @@
     await renderPage();
   }
 
+  function groupOcrWordsIntoLines(words) {
+    const ordered = [...words].sort((a, b) => {
+      const ay = (a.bbox.y0 + a.bbox.y1) / 2, by = (b.bbox.y0 + b.bbox.y1) / 2;
+      return ay - by || b.bbox.x1 - a.bbox.x1;
+    });
+    const lines = [];
+    for (const word of ordered) {
+      const box = word.bbox, centre = (box.y0 + box.y1) / 2, height = Math.max(1, box.y1 - box.y0);
+      let match = null, bestDistance = Infinity;
+      for (const line of lines) {
+        const overlap = Math.max(0, Math.min(line.bottom, box.y1) - Math.max(line.top, box.y0));
+        const minHeight = Math.max(1, Math.min(line.bottom - line.top, height));
+        const overlapRatio = overlap / minHeight;
+        const distance = Math.abs(line.centre - centre);
+        if (overlapRatio >= .32 || distance <= Math.max(5, minHeight * .28)) {
+          if (distance < bestDistance) { match = line; bestDistance = distance; }
+        }
+      }
+      if (!match) {
+        lines.push({ words: [word], top: box.y0, bottom: box.y1, centre, heights: [height] });
+      } else {
+        match.words.push(word);
+        match.top = Math.min(match.top, box.y0);
+        match.bottom = Math.max(match.bottom, box.y1);
+        match.heights.push(height);
+        match.centre = match.words.reduce((sum, item) =>
+          sum + (item.bbox.y0 + item.bbox.y1) / 2, 0) / match.words.length;
+      }
+    }
+    lines.sort((a, b) => a.centre - b.centre);
+    for (const line of lines) {
+      // Arabic reading order is right to left.
+      line.words.sort((a, b) => b.bbox.x1 - a.bbox.x1);
+      line.text = line.words.map(item => String(item.text || '').trim()).filter(Boolean).join(' ');
+    }
+    return lines;
+  }
+
+  function contextForOcrWord(word, lines) {
+    const index = lines.findIndex(line => line.words.includes(word));
+    if (index < 0) return null;
+    const gaps = lines.slice(1).map((line, i) => line.centre - lines[i].centre).filter(value => value > 0).sort((a, b) => a - b);
+    const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 30;
+    const heights = lines.map(line => line.bottom - line.top).sort((a, b) => a - b);
+    const medianHeight = heights.length ? heights[Math.floor(heights.length / 2)] : 18;
+    const paragraphBreak = Math.max(medianGap * 1.65, medianHeight * 2.15, 22);
+    let start = index, end = index;
+    while (start > 0 && lines[start].centre - lines[start - 1].centre <= paragraphBreak) start--;
+    while (end < lines.length - 1 && lines[end + 1].centre - lines[end].centre <= paragraphBreak) end++;
+    // Keep the selected line plus up to three nearby lines either side in the panel.
+    const excerptStart = Math.max(start, index - 3);
+    const excerptEnd = Math.min(end, index + 3);
+    const excerpt = lines.slice(excerptStart, excerptEnd + 1).map(line => line.text).filter(Boolean).join('\n');
+    return {
+      line: lines[index].text,
+      excerpt,
+      bookTitle: state.activeBook?.title || state.activeBook?.name || 'Current book',
+      page: state.page,
+      lineNumber: index + 1
+    };
+  }
+
+  function normaliseContext(value) {
+    return String(value || '').normalize('NFC')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  async function saveContextMeaning(rawWord, translation, context, source = 'User-verified contextual meaning') {
+    const word = String(rawWord || '').trim();
+    const meaning = String(translation || '').trim();
+    const excerpt = String(context?.excerpt || context?.line || '').trim();
+    if (!word || !meaning || !excerpt) throw new Error('A word, contextual meaning and page context are required.');
+    const wordKey = vocabKey(word);
+    const all = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
+    const contextKey = normaliseContext(excerpt);
+    const existing = all.find(item => item.wordKey === wordKey && normaliseContext(item.context) === contextKey);
+    const record = {
+      id: existing?.id || ('context-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9)),
+      wordKey, word, translation: meaning, context: excerpt,
+      line: String(context?.line || '').trim(),
+      bookTitle: String(context?.bookTitle || state.activeBook?.title || 'Current book'),
+      page: Number(context?.page || state.page) || 1,
+      source, updatedAt: Date.now()
+    };
+    await dbRequest(CONTEXT_MEANINGS, 'readwrite', 'put', record);
+    return record;
+  }
+
+  function appendPageContext(panel, context) {
+    if (!context?.excerpt) return;
+    const card = makeElement('section', 'lookup-context-card');
+    card.append(makeElement('div', 'lookup-context-heading', 'BOOK CONTEXT · PAGE ' + (context.page || state.page)));
+    const line = makeElement('p', 'lookup-context-line', context.line || context.excerpt);
+    line.dir = 'rtl'; line.lang = 'ar';
+    card.append(line);
+    if (context.excerpt !== context.line) {
+      const details = makeElement('details', 'lookup-context-details');
+      details.append(makeElement('summary', '', 'Nearby lines from this page'));
+      const excerpt = makeElement('p', 'lookup-context-excerpt', context.excerpt);
+      excerpt.dir = 'rtl'; excerpt.lang = 'ar';
+      details.append(excerpt);
+      card.append(details);
+    }
+    card.append(makeElement('p', 'lookup-context-warning', 'Extracted from OCR. Check the Arabic text against the page.'));
+    const copy = makeElement('button', 'button outline context-copy-button', 'Copy word + context');
+    copy.addEventListener('click', async () => {
+      const text = (panel.querySelector('.lookup-word')?.textContent || '') + '\n' + context.excerpt;
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser.');
+        await navigator.clipboard.writeText(text);
+        notify('Word and page context copied.');
+      } catch (error) { notify(error.message || 'Could not copy the context.'); }
+    });
+    card.append(copy);
+    panel.append(card);
+  }
+
+  function appendContextUseButton(parent, rawWord, translation, context, source, node) {
+    if (!context?.excerpt) return;
+    const button = makeElement('button', 'button outline context-use-button', 'Use this meaning for this passage');
+    button.addEventListener('click', async () => {
+      try {
+        await saveContextMeaning(rawWord, translation, context, source);
+        notify('Contextual meaning saved on this device.');
+        if (node?.isConnected) await lookupWord(rawWord, node, context);
+      } catch (error) { notify(error.message || 'Could not save this contextual meaning.'); }
+    });
+    parent.append(button);
+  }
+
+  async function appendSavedContextMeanings(panel, rawWord, context, node) {
+    if (!context?.excerpt) return null;
+    const key = vocabKey(rawWord);
+    const all = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
+    const records = all.filter(item => item.wordKey === key).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    const currentContext = normaliseContext(context.excerpt);
+    const matching = records.find(item => normaliseContext(item.context) === currentContext) || null;
+    if (matching) {
+      panel.append(makeElement('div', 'lookup-section-kicker', 'MEANING SAVED FOR THIS PASSAGE'));
+      panel.append(makeElement('div', 'lookup-meaning lookup-meaning-primary', matching.translation));
+      panel.append(makeElement('p', 'lookup-source-line',
+        'Your contextual glossary · ' + (matching.bookTitle || 'Saved passage') + ' · page ' + (matching.page || '—')));
+    }
+    const earlier = records.filter(item => normaliseContext(item.context) !== currentContext).slice(0, 6);
+    if (earlier.length) {
+      const nodes = earlier.map(item => {
+        const wrap = makeElement('article', 'context-history-item');
+        wrap.append(makeElement('div', 'context-history-meaning', item.translation));
+        const excerpt = makeElement('p', 'context-history-excerpt', item.context);
+        excerpt.dir = 'rtl'; excerpt.lang = 'ar';
+        wrap.append(excerpt);
+        wrap.append(makeElement('p', 'lookup-source-line',
+          (item.bookTitle || 'Another book') + ' · page ' + (item.page || '—')));
+        appendContextUseButton(wrap, rawWord, item.translation, context, 'Reused from saved context', node);
+        return wrap;
+      });
+      appendDisclosure(panel, 'Earlier contexts for this word (' + earlier.length + ')', nodes);
+    }
+    return matching;
+  }
+
+  function appendContextMeaningEditor(panel, rawWord, context, node) {
+    if (!context?.excerpt) return;
+    const details = makeElement('details', 'lookup-context-editor');
+    details.append(makeElement('summary', '', 'Add or correct the meaning for this context'));
+    const body = makeElement('div', 'lookup-context-editor-body');
+    const input = makeElement('input', 'context-meaning-input');
+    input.type = 'text';
+    input.placeholder = 'Meaning in this passage, e.g. compiling a book';
+    input.setAttribute('aria-label', 'Meaning in this passage');
+    const save = makeElement('button', 'button accent context-save-button', 'Save contextual meaning');
+    save.addEventListener('click', async () => {
+      try {
+        await saveContextMeaning(rawWord, input.value, context);
+        notify('Contextual meaning saved on this device.');
+        if (node?.isConnected) await lookupWord(rawWord, node, context);
+      } catch (error) { notify(error.message || 'Enter a meaning first.'); }
+    });
+    body.append(input, save);
+    details.append(body);
+    panel.append(details);
+  }
+
   async function runOcrForCurrentPage() {
     if (!state.ocrEnabled || !state.canvas || !state.activeBook || !state.pdfDocument) return;
     const run = ++state.ocrRun; state.activeOcrProgressRun = run;
@@ -537,6 +724,7 @@
       const result = await worker.recognize(canvas);
       if (run !== state.ocrRun || canvas !== state.canvas) return;
       const words = (result.data.words || []).filter(word => /[\u0600-\u06FF]/.test(word.text || '') && word.bbox);
+      const ocrLines = groupOcrWordsIntoLines(words);
       const layer = document.createElement('div'); layer.className = 'ocr-layer';
       const rect = canvas.getBoundingClientRect();
       const sx = canvas.clientWidth / canvas.width, sy = canvas.clientHeight / canvas.height;
@@ -546,7 +734,8 @@
         const x = item.bbox.x0 * sx, y = item.bbox.y0 * sy, width = (item.bbox.x1 - item.bbox.x0) * sx, height = (item.bbox.y1 - item.bbox.y0) * sy;
         node.style.left = `${x}px`; node.style.top = `${y}px`; node.style.width = `${Math.max(9, width)}px`;
         node.style.height = `${Math.max(10, height)}px`; node.style.fontSize = `${Math.max(9, Math.min(22, height * .8))}px`;
-        node.addEventListener('click', () => lookupWord(item.text, node)); layer.append(node);
+        const context = contextForOcrWord(item, ocrLines);
+        node.addEventListener('click', () => lookupWord(item.text, node, context)); layer.append(node);
       }
       $('#pageMount').append(layer);
       $('#readerStatus').textContent = `Recognised ${words.length} Arabic word regions on this page. Tap a word to look it up.`;
@@ -572,7 +761,8 @@
     return item;
   }
 
-  async function lookupWord(rawWord, node) {
+  async function lookupWord(rawWord, node, context = null) {
+    context = context || node?._ocrContext || null;
     document.querySelectorAll('.ocr-word.selected').forEach(item => item.classList.remove('selected'));
     node.classList.add('selected');
     const entries = await loadVocab();
@@ -580,10 +770,13 @@
     const found = localMatch?.entry || null;
     const panel = $('#wordPanel'); panel.replaceChildren();
     const word = makeElement('div', 'lookup-word', rawWord); word.dir = 'rtl'; panel.append(word);
+    appendPageContext(panel, context);
+    const contextMatch = await appendSavedContextMeanings(panel, rawWord, context, node);
+    if (!node.isConnected || !node.classList.contains('selected')) return;
     const attached = findAttachedPronoun(rawWord, entries);
 
     if (found) {
-      panel.append(makeElement('div', 'lookup-section-kicker', 'MEANING'));
+      panel.append(makeElement('div', 'lookup-section-kicker', contextMatch ? 'GENERAL DICTIONARY MEANING' : 'MEANING'));
       panel.append(makeElement('div', 'lookup-meaning lookup-meaning-primary', found.translation));
       panel.append(makeElement('p', 'lookup-source-line',
         (localMatch.approximate ? 'Possible local spelling match · verify this form' : 'Local dictionary') +
@@ -628,6 +821,7 @@
           '. Check the sentence; this is only a spelling-based suggestion.'));
       }
       if (extras.length) appendDisclosure(panel, 'Root and word structure', extras);
+      appendContextMeaningEditor(panel, rawWord, context, node);
       const edit = makeElement('button', 'button outline morphology-action', 'Edit saved meaning');
       edit.addEventListener('click', () => openWordDialog(found));
       panel.append(edit);
@@ -646,7 +840,9 @@
         const exactMatch = external.term === candidates[0];
         const primary = external.definitions[0];
         panel.append(makeElement('div', 'lookup-section-kicker', 'MEANING'));
-        appendGloss(panel, primary, true);
+        const primaryCard = appendGloss(panel, primary, true);
+        appendContextUseButton(primaryCard, rawWord, primary.definition, context,
+          'Wiktionary · ' + (primary.partOfSpeech || 'Arabic'), node);
         panel.append(makeElement('p', 'lookup-source-line',
           exactMatch
             ? 'Wiktionary · automatically extracted; check against the sentence'
@@ -658,6 +854,8 @@
             const wrap = makeElement('div', 'secondary-gloss');
             wrap.append(makeElement('span', 'external-pos', record.partOfSpeech || 'Meaning'));
             wrap.append(makeElement('p', 'external-gloss', record.definition));
+            appendContextUseButton(wrap, rawWord, record.definition, context,
+              'Wiktionary · ' + (record.partOfSpeech || 'Arabic'), node);
             return wrap;
           });
           appendDisclosure(panel, 'Other meanings (' + other.length + ')', otherNodes);
@@ -707,6 +905,7 @@
       searching.textContent = error.message || 'Dictionary lookup failed.';
     }
 
+    appendContextMeaningEditor(panel, rawWord, context, node);
     const add = makeElement('button', 'button outline morphology-action', 'Add a verified meaning');
     add.addEventListener('click', () => openWordDialog({ word: rawWord }));
     panel.append(add);
@@ -724,8 +923,9 @@
       (entry.word + ' ' + entry.translation + ' ' + entry.root).toLowerCase().includes(query));
     const cachedLookups = (await dbRequest(LOOKUP_CACHE, 'readonly', 'getAll')) || [];
     const cachedCount = cachedLookups.filter(item => !item.notFound && item.definitions && item.definitions.length).length;
+    const contextualMeanings = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
     $('#dictStats').textContent = entries.length + ' saved words · ' + filtered.length +
-      ' shown · ' + cachedCount + ' offline lookups stored on this device';
+      ' shown · ' + cachedCount + ' offline lookups · ' + contextualMeanings.length + ' contextual examples on this device';
     $('#exportLookups').disabled = cachedCount === 0;
     $('#dictRows').replaceChildren();
     $('#dictEmpty').style.display = filtered.length ? 'none' : 'block';
@@ -916,7 +1116,7 @@
     if (!file) return;
     try {
       const text = await file.text();
-      let entries;
+      let entries, contextualMeanings = [];
       if (legacy) {
         const match = text.match(/(?:window\.)?DICT\s*=\s*(\{[\s\S]*?\})\s*;?\s*(?:\/\/.*)?$/);
         if (!match) throw new Error('Could not find a DICT object in this file.');
@@ -929,13 +1129,39 @@
           sourceId: item.c || ''
         }));
       } else {
-        const parsed = JSON.parse(text); entries = Array.isArray(parsed) ? parsed : parsed.entries;
+        const parsed = JSON.parse(text);
+        entries = Array.isArray(parsed) ? parsed : parsed.entries;
+        contextualMeanings = Array.isArray(parsed.contextualMeanings) ? parsed.contextualMeanings : [];
       }
       if (!Array.isArray(entries)) throw new Error('This JSON does not contain a vocabulary entries array.');
-      const result = await bulkImportVocab(entries, legacy ? `Imported from ${file.name}` : 'Imported JSON');
-      notify(`Imported ${result.added}; updated ${result.replacedStarter || 0} starter entries; skipped ${result.skipped} duplicates or incomplete entries.`);
+      const result = await bulkImportVocab(entries, legacy ? ('Imported from ' + file.name) : 'Imported JSON');
+      const contextCount = await importContextMeanings(contextualMeanings);
+      notify('Imported ' + result.added + '; updated ' + (result.replacedStarter || 0) + ' starter entries; skipped ' + result.skipped + ' duplicates or incomplete entries; added ' + contextCount + ' contextual examples.');
       await renderDictionary();
     } catch (error) { console.error(error); notify(error.message || 'Could not import this file.'); }
+  }
+
+  async function importContextMeanings(items) {
+    let added = 0;
+    for (const item of items || []) {
+      const word = String(item.word || '').trim();
+      const translation = String(item.translation || '').trim();
+      const context = String(item.context || '').trim();
+      const wordKey = vocabKey(word);
+      if (!wordKey || !translation || !context) continue;
+      const record = {
+        id: String(item.id || ('context-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9))),
+        wordKey, word, translation, context,
+        line: String(item.line || ''),
+        bookTitle: String(item.bookTitle || 'Imported context'),
+        page: Number(item.page) || 1,
+        source: String(item.source || 'Imported contextual meaning'),
+        updatedAt: Number(item.updatedAt) || Date.now()
+      };
+      await dbRequest(CONTEXT_MEANINGS, 'readwrite', 'put', record);
+      added++;
+    }
+    return added;
   }
 
   async function exportLookupCache() {
@@ -952,7 +1178,14 @@
 
   async function exportVocab() {
     const entries = await loadVocab();
-    downloadJson({ schema: 'sirareader-vocab', version: 1, entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })) }, 'sirareader-vocabulary.json');
+    const contextualMeanings = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
+    downloadJson({
+      schema: 'sirareader-vocab', version: 2,
+      entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })),
+      contextualMeanings: contextualMeanings.map(({ word, translation, context, line, bookTitle, page, source, updatedAt }) =>
+        ({ word, translation, context, line, bookTitle, page, source, updatedAt }))
+    }, 'sirareader-vocabulary.json');
+    notify('Exported ' + entries.length + ' words and ' + contextualMeanings.length + ' contextual examples.');
   }
 
 
