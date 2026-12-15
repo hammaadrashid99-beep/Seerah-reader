@@ -1,129 +1,98 @@
-# SiraReader — قارئ السيرة
+# Nass — Arabic Book Reader
 
-A focused, static Arabic PDF reader with on-demand Arabic OCR and a reusable personal vocabulary bank.
+Nass is a general-purpose Arabic PDF reading workspace. It is designed for books and long-form texts, not one particular subject.
 
 ## Features
 
-- Add multiple PDF files to a private, browser-local library (IndexedDB).
-- Open long PDFs one page at a time, with page navigation, fit-to-width, zoom, and resume-at-last-page.
-- Run Arabic OCR only when requested, on the page currently being read.
-- Tap a recognised Arabic word to open the lookup panel.
-- See a starter glossary of common Seerah terms; add, edit, and remove your own definitions.
-- Vocabulary saved once is available for every PDF opened in this browser.
-- Export and import a portable JSON vocabulary file.
-- Optional importer for a locally selected `dict.js` file from the reader that inspired this project. The dictionary data is not bundled in this repository; import only material you have permission to use.
+- Keep multiple PDFs in a private, browser-local library.
+- Read scanned and text-based PDFs with page navigation, zoom and reading progress.
+- Run Arabic OCR on the current page and tap recognised words.
+- Look up words in your local glossary and online Arabic dictionary sources.
+- Use an optional context engine to identify likely lemmas, retrieve dictionary evidence and choose a sense that fits the sentence.
+- Store general vocabulary and passage-specific meanings separately.
+- Explore imported roots and word families.
+- Export and import vocabulary and contextual examples as JSON.
+- Import a local legacy dict.js file from the earlier Arabic-WebsiteHR project. The file is read from your device; the dataset is not bundled or fetched by this repository.
 
 ## Run locally
 
-Because this app fetches JSON and loads PDF/OCR libraries, serve the folder over HTTP rather than opening `index.html` as a `file://` URL.
+Serve the repository over HTTP instead of opening index.html as a file URL. For example:
 
-For example, with Python installed:
+    python -m http.server 8000
 
-```bash
-python -m http.server 8000
-```
+Then open http://localhost:8000.
 
-Then open <http://localhost:8000>.
+For GitHub Pages, publish the main branch from the repository root.
 
-For GitHub Pages, publish the repository's `main` branch from `/(root)`.
+## Local storage and privacy
 
-## Data and privacy
+- PDF files, reading progress, glossary entries, contextual examples and cached results are stored in this browser's IndexedDB.
+- The PDFs and page images are not uploaded by the reader.
+- PDF.js renders the local PDF. Tesseract.js and its Arabic language data are downloaded from their configured CDNs when OCR is first enabled; recognition runs in the browser.
+- If the optional context engine is connected, Nass sends the selected Arabic word, the OCR line and nearby OCR text, plus a small set of relevant local glossary entries, to the Cloudflare Worker. The Worker sends the text to its language model and the candidate words to WiktAPI. The PDF file and page image are not sent.
+- Cloud-based contextual analysis is not offline. Successful contextual analyses and dictionary lookups can be cached locally for later use.
+- Browser storage can be cleared by the browser or operating system. Export your vocabulary regularly.
 
-- PDF files and glossary entries are kept in the current browser's IndexedDB.
-- PDFs are not uploaded to this repository or sent to a SiraReader server.
-- PDF.js receives the local PDF bytes in the browser.
-- Tesseract.js downloads its JavaScript runtime and Arabic language data from the configured CDNs when OCR is first enabled. OCR runs locally in the browser after those assets load.
-- Browser storage can be cleared by the browser or operating system. Export your vocabulary regularly if it matters to you.
-- The app has no cloud account or sync service.
+## Context-aware dictionary engine
+
+The lookup process is designed as two stages:
+
+1. The language model proposes likely dictionary headwords (lemmas), grammatical form, part of speech and root from the selected word and its surrounding passage. It should account for attached particles/pronouns and common inflection.
+2. Nass retrieves Arabic entries for those candidate headwords, combines them with relevant local glossary entries, then asks the model to choose a meaning supported by the retrieved evidence.
+
+The model must return an insufficient-evidence result rather than invent a definition when no suitable dictionary evidence is retrieved. The result includes the proposed lemma, root, explanation, certainty, supporting definitions and source links.
+
+### Dictionary quality and limitations
+
+The initial online connector uses WiktAPI, which provides structured data derived from English Wiktionary. That makes it useful for retrieving headwords, parts of speech, senses and inflection information, but it is community-edited and is not an independent classical Arabic lexicon. A language model can still misunderstand a passage or rank the wrong sense, so the output must be treated as a suggested translation, not a guaranteed scholarly definition.
+
+The existing local dictionary importer is important: an imported dictionary can supplement the online results. The context engine can use the selected entry and nearby entries in the same imported root family as additional evidence. The original Arabic-WebsiteHR repository did not have a repository-level licence when checked, so this project does not redistribute its dictionary data. Import only a local copy that you have permission to use.
+
+For classical or difficult texts, consult a reliable lexicon as well. Arabic Almanac provides root-based access to references including Hans Wehr and Lane's Lexicon: https://www.ejtaal.net/. Nass links to this resource rather than copying copyrighted dictionary entries or page images.
+
+### Deploying the optional context engine
+
+GitHub Pages is static hosting and must not contain a private model credential. The optional service is kept in the worker folder and is designed for Cloudflare Workers AI.
+
+1. Review Cloudflare Workers AI availability, account terms and current pricing before enabling it. Do not enable paid usage without the account holder's permission.
+2. Install the current Wrangler CLI and authenticate to your own Cloudflare account.
+3. From the worker folder, deploy the Worker:
+
+       npx wrangler login
+       npx wrangler deploy
+
+4. The Worker configuration includes an AI binding and a basic approximate per-client rate limit. Change the rate-limit namespace ID in wrangler.toml if it is already used in your Cloudflare account.
+5. Copy the deployed Worker base URL, which will look like https://nass-arabic-context.YOUR-SUBDOMAIN.workers.dev.
+6. Edit config.js and set aiEndpoint to that base URL. Do not add /meaning to the URL and never put a Cloudflare API token or model secret in config.js.
+7. Commit and push config.js so GitHub Pages can load the endpoint.
+
+The rate limit is a basic abuse deterrent, not a strict billing cap. Cloudflare documents that its rate-limit counters are approximate and local to Cloudflare locations. Shared mobile or household IP addresses may also share an allowance. Review the current documentation before exposing a public worker:
+https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+
+The context engine is not connected while config.js has an empty aiEndpoint. The reader will continue to use its local glossary and Wiktionary fallback until the Worker has been deployed and configured.
 
 ## OCR notes
 
-OCR results are estimates. Scan quality, page contrast, font, calligraphy, diacritics, and page layout affect recognition. The reader only recognises the current page when you press **Recognise Arabic words**. It creates clickable word regions over the original page image. The page itself is not modified. Check the recognised spelling before saving a new glossary entry.
+OCR is an estimate. Scan quality, page contrast, font, calligraphy, diacritics and layout affect recognition. The reader recognises only the current page when requested and creates clickable word regions over the original page image. Check doubtful OCR spellings against the PDF.
 
-## Vocabulary format
+## Vocabulary backups
 
-Exported files use this structure:
+The vocabulary JSON export contains general glossary entries and contextual examples. Keep a backup before clearing browser data or changing devices. The separately exported offline dictionary cache contains machine-extracted dictionary records and should be checked against its source.
 
-```json
-{
-  "schema": "sirareader-vocab",
-  "version": 1,
-  "entries": [
-    {
-      "word": "الهِجْرَةُ",
-      "translation": "migration; the Hijrah",
-      "root": "ه ج ر",
-      "type": "Noun",
-      "note": "A migration.",
-      "source": "Personal glossary"
-    }
-  ]
-}
-```
+## Attribution and licences
 
-The app also accepts a locally selected legacy `dict.js` file in the original site's `window.DICT` format, extracting its vocabulary entry array into the user's local glossary. It does not fetch or embed that dictionary automatically.
+Nass is an independent implementation inspired by the Arabic reading and tap-to-look-up experience in Arabic-Website by @ahmadar080608-cloud:
+https://github.com/ahmadar080608-cloud/Arabic-Website
 
-## Attribution and licence
+Nass does not copy or redistribute that project's source files or dictionary dataset. The original repository did not contain a repository-level licence file when checked; this project therefore does not assume permission to reuse them.
 
-SiraReader is an independent implementation inspired by the Arabic reading and tap-to-look-up experience in [Arabic-Website](https://github.com/ahmadar080608-cloud/Arabic-Website) by [@ahmadar080608-cloud](https://github.com/ahmadar080608-cloud). The original project is credited as inspiration. SiraReader does not copy or redistribute its source files or its dictionary dataset. The original repository did not have a repository-level licence file when checked; therefore this project does not assume that its code or vocabulary may be reused.
+The Nass application code and its small starter glossary are released under the MIT License in LICENSE.
 
-The SiraReader code and the small starter glossary in this repository are released under the MIT License in `LICENSE`.
+Third-party components:
+- Mozilla PDF.js — Apache-2.0: https://github.com/mozilla/pdf.js
+- Tesseract.js — Apache-2.0: https://github.com/naptha/tesseract.js
+- WiktAPI — structured data derived from Wiktionary: https://wiktapi.dev/
+- Wiktionary contributions — Creative Commons Attribution-ShareAlike terms: https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+- Cloudflare Workers AI — hosted inference; see the current model and pricing documentation: https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/
 
-Third-party components are loaded from their respective CDNs and retain their own licences:
-
-- [Mozilla PDF.js](https://github.com/mozilla/pdf.js) — Apache-2.0.
-- [Tesseract.js](https://github.com/naptha/tesseract.js) — Apache-2.0.
-- Arabic OCR language data is downloaded from the Tesseract.js language-data endpoint; see the upstream [tessdata](https://github.com/tesseract-ocr/tessdata) project for language-data details.
-
-SiraReader is not affiliated with or endorsed by the authors of those projects.
-
-### Importing your previous vocabulary
-
-If you have a local copy of the previous website's `dict.js` file, choose **Vocabulary → Import old dict.js** and select that file. SiraReader reads its vocabulary entries into the current browser's IndexedDB and leaves the source file unchanged. This importer is included for migration convenience; the legacy dictionary itself is deliberately not bundled or automatically fetched. Keep the imported dataset private unless you can confirm its redistribution rights.
-
-
-## Roots and verb-form explorer
-
-The Vocabulary area can group locally imported entries by their supplied root and display the word family. The verb explorer classifies entries using the tense and morphology labels present in the imported dictionary (for example, past, present, imperative, jussive, subjunctive, maṣdar, active participle, and passive participle). It displays available entries only; it does not invent missing conjugations.
-
-The word lookup also offers a cautious attached-pronoun suggestion when removing a common suffix produces a base form that is already present in the local vocabulary. This is heuristic assistance, not a full morphological parse, and should be checked against context.
-
-### Research and dictionary sources
-
-- [Arabic-WebsiteHR dictionary importer](https://github.com/hammaadrashid99-beep/Arabic-WebsiteHR): imported locally by the user; not redistributed by this repository.
-- [CAMeL Morph](https://github.com/CAMeL-Lab/camel_morph): MSA morphological data, with the published v1.0 database identified by its authors as CC BY 4.0. The full database is large and requires a compatible morphology engine; it is not currently bundled into this static app.
-- [Arabic WordNet 4.0](https://github.com/Salah-Sal/arabic-wordnet-v4): CC BY 4.0 lexical-semantic dataset. Its definitions and structure are not equivalent to a Hans Wehr Arabic-English dictionary, so it is not presented as one here.
-- [Arramooz](https://github.com/linuxscout/arramooz): an Arabic morphology dictionary distributed under GPL; its data is not bundled here.
-- [Arabic Almanac](https://www.ejtaal.net/) provides root-based access to Hans Wehr, Lane's Lexicon, Hava and other dictionaries. Use it as an external reference by searching for the root; SiraReader does not reproduce the copyrighted entries or page images.
-- Hans Wehr is a copyrighted dictionary. This project links to references rather than copying its entries.
-
-The currently implemented family and conjugation views rely on roots and grammatical notes in the vocabulary imported into the browser. If an imported dataset lacks roots or verb labels, the corresponding explorer will have less coverage.
-
-
-## Online dictionary fallback
-
-When a selected OCR word has no local glossary match, SiraReader can query the English Wiktionary REST definition endpoint for the exact spelling and a small number of cautious prefix-stripped alternatives. It displays the Arabic-language entry's English glosses and part of speech, then links to the source page. Results are cached in IndexedDB for 30 days and can be saved to the user's personal glossary.
-
-Only the selected word string is sent to Wiktionary; the PDF, page image, and surrounding text are not sent. The feature requires an internet connection. Wiktionary is community-edited, can contain dialect or multiple senses, and does not guarantee that every OCR token has an entry. Check the definition against the sentence and a root-based reference.
-
-Wiktionary definition text is available under Creative Commons Attribution-ShareAlike terms (CC BY-SA 4.0 for current contributions; older material may have earlier compatible terms). Each displayed result links to its Wiktionary source page. See [Wiktionary's reuse terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and [the CC BY-SA 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
-
-
-## Translation-first lookup and local storage
-
-Word lookup prioritises the imported personal/local vocabulary. If no local match exists, the Wiktionary fallback separates lexical English glosses from purely grammatical descriptions such as “plural of …”, “verbal noun of …”, or “past tense of …”. The first direct gloss is the main displayed meaning; other meanings and form notes are placed in collapsed sections.
-
-Successful Wiktionary lookups are cached in IndexedDB on the current browser with no automatic expiry. They remain available offline on that browser until site data is cleared. The Vocabulary page reports the number of offline cached lookups and can export them as a JSON backup. The separately saved personal vocabulary remains editable and exportable as before.
-
-**Quality limitation:** Wiktionary is machine-extracted/community-edited and may contain wrong senses, archaic meanings, homonyms or incomplete coverage. SiraReader now refuses to display a morphology-only result as if it were a translation, but no automatic dictionary can guarantee the correct contextual meaning for every word. Prefer a checked entry in your imported glossary; verify ambiguous words against the sentence and a trusted lexicon.
-
-Local dictionary matching now prefers the exact Arabic spelling after removing vowel marks. A looser orthographic match is used only when it finds one unique entry; ambiguous matches are not automatically translated. Common attached conjunctions are tried as separate fallback candidates, and attached pronouns are not stripped to guess a translation.
-
-
-## Context-aware meanings across books
-
-The reader groups recognised OCR words into approximate page lines and captures nearby lines around the selected word. The lookup panel shows that passage context alongside dictionary meanings, so a reader can distinguish a word's general gloss from what it means in the sentence.
-
-A user can select a Wiktionary gloss as the meaning for the current passage, or enter a checked translation manually. These contextual meanings are stored separately from the general headword glossary, so the same Arabic word can have different senses in different passages. When that word is selected in another PDF, earlier saved examples are shown as references rather than silently applied as the new translation.
-
-Contextual examples are stored locally in IndexedDB and are included in the vocabulary JSON export/import. The PDF and page image are not uploaded. The nearby text is assembled from OCR and may contain recognition errors. This feature does not claim to provide automatic AI translation or to decide a sense without review; the reader chooses and saves the context-specific meaning.
+Nass is not affiliated with or endorsed by the authors of these third-party projects.
