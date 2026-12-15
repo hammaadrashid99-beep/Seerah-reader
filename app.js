@@ -779,6 +779,25 @@
     if (cached?.result && cached.result.status === 'ok') return { ...cached.result, cached: true };
     const endpoint = getNassAiEndpoint();
     if (!endpoint) return null;
+    const localCandidates = [];
+    const addLocalCandidate = entry => {
+      if (!entry || !entry.word || !entry.translation) return;
+      if (localCandidates.some(item => vocabKey(item.word) === vocabKey(entry.word))) return;
+      localCandidates.push({
+        word: entry.word,
+        translation: String(entry.translation).slice(0, 220),
+        root: entry.root || '',
+        type: entry.type || '',
+        note: String(entry.note || '').slice(0, 160)
+      });
+    };
+    addLocalCandidate(localEntry);
+    if (localEntry?.root) {
+      const family = (state.vocabCache || [])
+        .filter(entry => normaliseRoot(entry.root) === normaliseRoot(localEntry.root))
+        .sort((a, b) => (a.word === localEntry.word ? -1 : b.word === localEntry.word ? 1 : 0));
+      family.forEach(addLocalCandidate);
+    }
     const response = await fetch(endpoint + '/meaning', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -788,13 +807,8 @@
         context: String(context?.excerpt || ''),
         bookTitle: String(context?.bookTitle || state.activeBook?.title || ''),
         page: Number(context?.page || state.page) || 1,
-        localEntry: localEntry ? {
-          word: localEntry.word,
-          translation: localEntry.translation,
-          root: localEntry.root || '',
-          type: localEntry.type || '',
-          note: localEntry.note || ''
-        } : null
+        localEntries: localCandidates.slice(0, 8),
+        localEntry: localCandidates[0] || null
       })
     });
     let result;
