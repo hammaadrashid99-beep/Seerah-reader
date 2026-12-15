@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 const root = new URL("../data/", import.meta.url);
 const fields = ["word", "root", "lemma", "partOfSpeech", "pattern", "arabicDefinition", "vocalized"];
