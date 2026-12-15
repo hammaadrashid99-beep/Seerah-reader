@@ -98,3 +98,12 @@ The word lookup also offers a cautious attached-pronoun suggestion when removing
 - Hans Wehr is a copyrighted dictionary. This project links to references rather than copying its entries.
 
 The currently implemented family and conjugation views rely on roots and grammatical notes in the vocabulary imported into the browser. If an imported dataset lacks roots or verb labels, the corresponding explorer will have less coverage.
+
+
+## Online dictionary fallback
+
+When a selected OCR word has no local glossary match, SiraReader can query the English Wiktionary REST definition endpoint for the exact spelling and a small number of cautious prefix-stripped alternatives. It displays the Arabic-language entry's English glosses and part of speech, then links to the source page. Results are cached in IndexedDB for 30 days and can be saved to the user's personal glossary.
+
+Only the selected word string is sent to Wiktionary; the PDF, page image, and surrounding text are not sent. The feature requires an internet connection. Wiktionary is community-edited, can contain dialect or multiple senses, and does not guarantee that every OCR token has an entry. Check the definition against the sentence and a root-based reference.
+
+Wiktionary definition text is available under Creative Commons Attribution-ShareAlike terms (CC BY-SA 4.0 for current contributions; older material may have earlier compatible terms). Each displayed result links to its Wiktionary source page. See [Wiktionary's reuse terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and [the CC BY-SA 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
