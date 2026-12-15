@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#152a25">
   <meta name="description" content="A private Arabic PDF reader with on-demand Arabic OCR, tap-to-translate vocabulary, and a reusable personal glossary.">
   <title>SiraReader — قارئ السيرة</title>
-  <link rel="stylesheet" href="styles.css?v=20261214-morph1">
+  <link rel="stylesheet" href="styles.css?v=20261215-wiktionary1">
 </head>
 <body>
   <header class="topbar">
@@ -115,6 +115,7 @@
         <h3>Inspired by Arabic-Website</h3>
         <p>This independent project was inspired by the Arabic reading and tap-to-look-up experience in <a href="https://github.com/ahmadar080608-cloud/Arabic-Website" target="_blank" rel="noopener">Arabic-Website by @ahmadar080608-cloud</a>. SiraReader is a fresh, focused implementation; it does not bundle that project's source files or dictionary dataset. The original repository did not contain a licence file when checked, so this project does not claim or assume permission to redistribute its code or vocabulary.</p>
         <p>For root-based reference searches, <a href="https://www.ejtaal.net/" target="_blank" rel="noopener noreferrer">Arabic Almanac</a> provides access to Hans Wehr, Lane's Lexicon and other dictionaries. Enter the root there; SiraReader links out rather than copying copyrighted dictionary pages or entries.</p>
+        <p>When a word is missing locally, SiraReader can send only that selected word to the English Wiktionary definition API. The PDF and page image are not sent. Returned definitions are attributed to Wiktionary contributors and linked to the source page; the text is available under Creative Commons share-alike terms.</p>
         <p class="small-note">PDF rendering uses Mozilla PDF.js. Arabic OCR uses Tesseract.js with Arabic language data. These libraries are loaded when needed; see README.md for links and licences.</p>
       </div>
     </section>
@@ -165,6 +166,6 @@
     <form method="dialog"><div class="dialog-head"><h2 id="confirmTitle">Confirm</h2><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><p id="confirmMessage"></p><div class="dialog-actions"><button class="button outline" value="cancel">Cancel</button><button id="confirmYes" class="button danger" value="confirm">Confirm</button></div></form>
   </dialog>
 
-  <script src="app.js?v=20261214-morph1"></script>
+  <script src="app.js?v=20261215-wiktionary1"></script>
 </body>
 </html>
