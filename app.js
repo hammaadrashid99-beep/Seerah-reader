@@ -878,7 +878,7 @@
               source: 'Wiktionary (CC BY-SA; unreviewed)'
             });
             notify('Meaning saved in your local vocabulary.');
-            await lookupWord(rawWord, node);
+            await lookupWord(rawWord, node, context);
           } catch (error) {
             notify(error.message || 'Could not save this definition.');
           }
