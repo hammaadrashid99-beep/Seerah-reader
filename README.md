@@ -118,3 +118,12 @@ Successful Wiktionary lookups are cached in IndexedDB on the current browser wit
 **Quality limitation:** Wiktionary is machine-extracted/community-edited and may contain wrong senses, archaic meanings, homonyms or incomplete coverage. SiraReader now refuses to display a morphology-only result as if it were a translation, but no automatic dictionary can guarantee the correct contextual meaning for every word. Prefer a checked entry in your imported glossary; verify ambiguous words against the sentence and a trusted lexicon.
 
 Local dictionary matching now prefers the exact Arabic spelling after removing vowel marks. A looser orthographic match is used only when it finds one unique entry; ambiguous matches are not automatically translated. Common attached conjunctions are tried as separate fallback candidates, and attached pronouns are not stripped to guess a translation.
+
+
+## Context-aware meanings across books
+
+The reader groups recognised OCR words into approximate page lines and captures nearby lines around the selected word. The lookup panel shows that passage context alongside dictionary meanings, so a reader can distinguish a word's general gloss from what it means in the sentence.
+
+A user can select a Wiktionary gloss as the meaning for the current passage, or enter a checked translation manually. These contextual meanings are stored separately from the general headword glossary, so the same Arabic word can have different senses in different passages. When that word is selected in another PDF, earlier saved examples are shown as references rather than silently applied as the new translation.
+
+Contextual examples are stored locally in IndexedDB and are included in the vocabulary JSON export/import. The PDF and page image are not uploaded. The nearby text is assembled from OCR and may contain recognition errors. This feature does not claim to provide automatic AI translation or to decide a sense without review; the reader chooses and saves the context-specific meaning.
