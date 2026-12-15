@@ -28,3 +28,13 @@ test("handles attached conjunction and pronoun in sequence", () => {
   assert.ok(candidates.includes("كتابه"));
   assert.ok(candidates.includes("كتاب"));
 });
+
+test("peels stacked conjunction and preposition clitics", () => {
+  const candidates = buildLemmaCandidates("وَبِالْكِتَابِ");
+  assert.ok(candidates.includes("كتاب"));
+});
+
+test("handles the contracted li plus definite article form", () => {
+  const candidates = buildLemmaCandidates("لِلْكِتَابِ");
+  assert.ok(candidates.includes("كتاب"));
+});
