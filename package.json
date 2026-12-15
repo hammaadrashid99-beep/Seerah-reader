@@ -4,7 +4,7 @@
   "private": false,
   "description": "Private Arabic PDF reader with on-demand Arabic OCR and a reusable personal vocabulary bank.",
   "scripts": {
-    "check": "node --check app.js",
+    "check": "node --check app.js && node --check worker/index.js && node --check worker/morphology.mjs",
     "serve": "python3 -m http.server 8000",
     "test": "node --test tests/*.test.mjs"
   },
