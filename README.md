@@ -96,3 +96,17 @@ Third-party components:
 - Cloudflare Workers AI — hosted inference; see the current model and pricing documentation: https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/
 
 Nass is not affiliated with or endorsed by the authors of these third-party projects.
+
+
+## Separate quick translation (optional Google Cloud)
+
+The reader has a separate one-word quick-translation action. It does not replace or overwrite the classical dictionary entry. It uses the Google Cloud Translation Basic API through the Cloudflare Worker, so the Google API key is never exposed in the browser.
+
+To enable it:
+
+1. Create or select a Google Cloud project, enable Cloud Translation API (Basic v2), and configure billing and budget alerts.
+2. Google currently provides the first 500,000 characters per month at no charge for NMT text translation, but billing must be enabled and usage above the allowance is charged. This is not an unlimited free service.
+3. From the `worker` folder, add the key as a Worker secret: `npx wrangler secret put GOOGLE_TRANSLATE_API_KEY`.
+4. Deploy the Worker again with `npx wrangler deploy`. The same `aiEndpoint` setting is used for both contextual analysis and quick translation.
+
+Quick translation is user-triggered and rate-limited. It returns a machine translation of the selected word only; a single Arabic word can have several meanings, so use the classical dictionary and surrounding sentence to verify it. The selected word and OCR text are sent to Google when this feature is used.
