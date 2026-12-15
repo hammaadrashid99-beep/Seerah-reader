@@ -301,18 +301,19 @@
 
   async function seedVocab() {
     const existing = await dbRequest(VOCAB, 'readonly', 'getAll');
-    if (existing.length) return;
+    const knownKeys = new Set((existing || []).map(item => item.key));
     try {
       const data = await starterEntries();
       for (const entry of data.entries || []) {
         const word = entry.word || entry.arabic || '';
         const key = vocabKey(word);
-        if (!key) continue;
+        if (!key || knownKeys.has(key)) continue;
         await dbRequest(VOCAB, 'readwrite', 'put', {
           key, word, translation: entry.translation || entry.meaning || '',
           root: entry.root || '', type: entry.type || '', note: entry.note || '',
           source: entry.source || 'Starter glossary', updatedAt: Date.now()
         });
+        knownKeys.add(key);
       }
     } catch (error) { console.warn('Starter glossary was not loaded:', error); }
   }
