@@ -736,7 +736,7 @@
     }
   }
 
-  function showVocabTab(name) {
+  async function showVocabTab(name) {
     const names = ['words', 'roots', 'verbs'];
     if (!names.includes(name)) return;
     await loadVocab();
