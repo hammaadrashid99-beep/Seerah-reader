@@ -2,10 +2,11 @@
 // asserted lemmas: the exact OCR form always stays first and no root is guessed.
 function normaliseCandidate(value) {
   return String(value || "").normalize("NFC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, "")
-    .replace(/[\\u0622\\u0623\\u0625\\u0671]/g, "ا")
-    .replace(/\\u0649/g, "ي")
-    .replace(/\\s+/g, "").trim();
+    .replace(/\p{M}/gu, "")
+    .replace(/\u0640/g, "")
+    .replace(/[آأإٱ]/g, "ا")
+    .replace(/\u0649/g, "ي")
+    .replace(/\s+/g, "").trim();
 }
 
 export function buildLemmaCandidates(word) {
