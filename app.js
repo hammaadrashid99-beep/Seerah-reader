@@ -806,6 +806,43 @@
     } catch (error) { console.error('Arabic OCR failed:', error); $('#readerStatus').textContent = 'Arabic OCR could not start. Check your connection and try again.'; notify('Arabic recognition failed.'); }
   }
 
+  function appendQuickTranslation(panel, rawWord, context, node) {
+    const section = makeElement('section', 'quick-translation-section');
+    section.append(makeElement('div', 'lookup-section-kicker', 'QUICK TRANSLATION · GOOGLE'));
+    const result = makeElement('p', 'quick-translation-result', 'Tap below for an instant machine translation.');
+    const button = makeElement('button', 'button outline morphology-action quick-translation-button', 'Translate word');
+    button.addEventListener('click', async () => {
+      if (!node?.isConnected || !node.classList.contains('selected')) return;
+      button.disabled = true;
+      button.textContent = 'Translating…';
+      result.textContent = 'Requesting translation…';
+      try {
+        const endpoint = getNassAiEndpoint();
+        if (!endpoint) throw new Error('The Nass Worker is not connected yet.');
+        const response = await fetch(endpoint + '/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ word: rawWord, context: String(context?.line || '').slice(0, 500) })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Translation service unavailable.');
+        if (!node.isConnected || !node.classList.contains('selected')) return;
+        result.textContent = payload.translatedText;
+        const note = makeElement('p', 'lookup-source-line', payload.note || 'Machine translation; check the meaning against the passage.');
+        section.append(note);
+        button.textContent = 'Translate again';
+      } catch (error) {
+        result.textContent = error.message || 'Quick translation failed.';
+        button.textContent = 'Try again';
+      } finally {
+        button.disabled = false;
+      }
+    });
+    section.append(result, button);
+    panel.append(section);
+    return section;
+  }
+
   function appendDisclosure(parent, title, contentNodes) {
     if (!contentNodes || !contentNodes.length) return null;
     const details = makeElement('details', 'lookup-disclosure');
@@ -1041,9 +1078,11 @@
       const edit = makeElement('button', 'button outline morphology-action', 'Edit saved meaning');
       edit.addEventListener('click', () => openWordDialog(found));
       panel.append(edit);
+      appendQuickTranslation(panel, rawWord, context, node);
       return;
     }
 
+    appendQuickTranslation(panel, rawWord, context, node);
     const searching = makeElement('p', 'lookup-state lookup-loading', 'Searching the dictionary…');
     panel.append(searching);
     try {
