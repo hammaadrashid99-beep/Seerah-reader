@@ -623,12 +623,12 @@
 
   function sentenceForSelectedWord(rawWord, context) {
     const source = String(context?.excerpt || context?.line || '')
-      .replace(/\\s+/g, ' ').trim();
+      .replace(/\s+/g, ' ').trim();
     if (!source) return '';
     const segments = source.match(/[^.!?؟؛]+[.!?؟؛]?/g) || [source];
     const selected = segments.find(segment => segment.includes(String(rawWord || '').trim()));
     if (selected && /[.!?؟؛]/.test(selected)) return selected.trim();
-    const line = String(context?.line || '').replace(/\\s+/g, ' ').trim();
+    const line = String(context?.line || '').replace(/\s+/g, ' ').trim();
     return line || selected?.trim() || source;
   }
 
