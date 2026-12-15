@@ -7,3 +7,13 @@ binding = "AI"
 
 [vars]
 ALLOWED_ORIGIN = "https://hammaadrashid99-beep.github.io"
+
+# Basic abuse protection for this public lookup endpoint.
+# Change namespace_id if this number is already used in your Cloudflare account.
+[[ratelimits]]
+name = "LOOKUP_LIMITER"
+namespace_id = "15122026"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
