@@ -5,9 +5,10 @@
   'use strict';
 
   const DB_NAME = 'siraReaderLocal';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const BOOKS = 'books';
   const VOCAB = 'vocab';
+  const LOOKUP_CACHE = 'lookupCache';
   const PDFJS_VERSION = '3.11.174';
   const TESSERACT_VERSION = '5.1.1';
   const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
@@ -42,6 +43,7 @@
         const db = request.result;
         if (!db.objectStoreNames.contains(BOOKS)) db.createObjectStore(BOOKS, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(VOCAB)) db.createObjectStore(VOCAB, { keyPath: 'key' });
+        if (!db.objectStoreNames.contains(LOOKUP_CACHE)) db.createObjectStore(LOOKUP_CACHE, { keyPath: 'key' });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
@@ -144,9 +146,97 @@
   function vocabLookupKeys(word) {
     const primary = vocabKey(word);
     const keys = [primary];
-    const withoutConjunction = primary.replace(/^[وف](?=.{3,}$)/, '');
-    if (withoutConjunction && withoutConjunction !== primary) keys.push(withoutConjunction);
+    const raw = String(word || '').normalize('NFC')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
+    // Try common attached conjunctions and prepositions only as fallback candidates.
+    for (const prefix of ['و', 'ف', 'ب', 'ك', 'ل']) {
+      if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
+        const candidate = vocabKey(raw.slice(prefix.length));
+        if (candidate && !keys.includes(candidate)) keys.push(candidate);
+      }
+    }
     return keys;
+  }
+
+  function wiktionaryCandidates(rawWord) {
+    const raw = String(rawWord || '').normalize('NFC')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
+    const candidates = [];
+    const add = value => {
+      const term = String(value || '').trim();
+      if (term.length > 1 && !candidates.includes(term)) candidates.push(term);
+    };
+    add(raw);
+    if (raw.startsWith('ال') && raw.length > 4) add(raw.slice(2));
+    for (const prefix of ['و', 'ف', 'ب', 'ك', 'ل']) {
+      if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
+        const rest = raw.slice(prefix.length);
+        add(rest);
+        if (rest.startsWith('ال') && rest.length > 4) add(rest.slice(2));
+      }
+    }
+    return candidates.slice(0, 5);
+  }
+
+  function wiktionaryPlainText(html) {
+    const documentFragment = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    documentFragment.querySelectorAll('script, style, sup, .mw-editsection').forEach(node => node.remove());
+    return (documentFragment.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  async function fetchWiktionaryDefinition(term) {
+    const cacheKey = 'wiktionary:' + term;
+    const cached = await dbRequest(LOOKUP_CACHE, 'readonly', 'get', cacheKey);
+    if (cached && Date.now() - cached.cachedAt < 1000 * 60 * 60 * 24 * 30) {
+      return cached.notFound ? null : cached;
+    }
+
+    const url = 'https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(term);
+    const response = await fetch(url, {
+      method: 'GET',
+      mode: 'cors',
+      credentials: 'omit',
+      headers: { 'Accept': 'application/json' }
+    });
+    if (response.status === 404) {
+      await dbRequest(LOOKUP_CACHE, 'readwrite', 'put', { key: cacheKey, term, notFound: true, cachedAt: Date.now() });
+      return null;
+    }
+    if (!response.ok) throw new Error(response.status === 429
+      ? 'Wiktionary is temporarily rate-limiting lookups. Try again shortly.'
+      : 'The online dictionary is temporarily unavailable.');
+    const payload = await response.json();
+    const groups = Array.isArray(payload.ar) ? payload.ar : [];
+    const definitions = [];
+    for (const group of groups) {
+      for (const item of (group.definitions || [])) {
+        const definition = wiktionaryPlainText(item.definition);
+        if (!definition) continue;
+        definitions.push({
+          partOfSpeech: group.partOfSpeech || 'Arabic',
+          definition
+        });
+        if (definitions.length >= 8) break;
+      }
+      if (definitions.length >= 8) break;
+    }
+    if (!definitions.length) {
+      await dbRequest(LOOKUP_CACHE, 'readwrite', 'put', { key: cacheKey, term, notFound: true, cachedAt: Date.now() });
+      return null;
+    }
+    const result = { key: cacheKey, term, definitions, pageUrl: 'https://en.wiktionary.org/wiki/' + encodeURIComponent(term), cachedAt: Date.now() };
+    await dbRequest(LOOKUP_CACHE, 'readwrite', 'put', result);
+    return result;
+  }
+
+  async function lookupWiktionary(rawWord) {
+    for (const term of wiktionaryCandidates(rawWord)) {
+      const result = await fetchWiktionaryDefinition(term);
+      if (result) return result;
+    }
+    return null;
   }
 
   function starterEntries() {
@@ -427,13 +517,50 @@
       const edit = makeElement('button', 'button outline', 'Edit entry');
       edit.addEventListener('click', () => openWordDialog(found)); panel.append(edit);
     } else {
-      panel.append(makeElement('p', 'lookup-state', 'This exact form was not found in your loaded vocabulary. Check the OCR spelling, or add your own meaning.'));
-      const add = makeElement('button', 'button primary', 'Add meaning');
+      const searching = makeElement('p', 'lookup-state', 'Not in your local word list. Checking Wiktionary…');
+      panel.append(searching);
+      try {
+        const external = await lookupWiktionary(rawWord);
+        if (!node.isConnected || !node.classList.contains('selected')) return;
+        searching.remove();
+        if (external) {
+          panel.append(makeElement('p', 'lookup-state', `Online dictionary match: ${external.term}`));
+          for (const item of external.definitions.slice(0, 6)) {
+            const definition = makeElement('article', 'external-definition');
+            definition.append(makeElement('span', 'external-pos', item.partOfSpeech));
+            definition.append(makeElement('p', 'external-gloss', item.definition));
+            panel.append(definition);
+          }
+          const firstMeaning = external.definitions[0]?.definition || '';
+          const save = makeElement('button', 'button primary morphology-action', 'Save meaning to my vocabulary');
+          save.addEventListener('click', async () => {
+            try {
+              await saveVocab({
+                word: rawWord,
+                translation: firstMeaning,
+                note: `Wiktionary entry: ${external.term}. Part of speech: ${external.definitions[0]?.partOfSpeech || 'Arabic'}.`,
+                source: 'Wiktionary (CC BY-SA)'
+              });
+              notify('Meaning saved to your local vocabulary.');
+              await lookupWord(rawWord, node);
+            } catch (error) { notify(error.message || 'Could not save this definition.'); }
+          });
+          panel.append(save);
+          const source = makeElement('a', 'dictionary-source-link', 'Source: Wiktionary contributors · CC BY-SA');
+          source.href = external.pageUrl; source.target = '_blank'; source.rel = 'noopener noreferrer'; panel.append(source);
+        } else {
+          panel.append(makeElement('p', 'lookup-state', 'No English definition was found for this spelling in Wiktionary. OCR may have misread the word, or the entry may not exist there.'));
+        }
+      } catch (error) {
+        if (!node.isConnected || !node.classList.contains('selected')) return;
+        searching.textContent = error.message || 'Online dictionary lookup failed.';
+      }
+      const add = makeElement('button', 'button outline morphology-action', 'Add my own meaning');
       add.addEventListener('click', () => openWordDialog({ word: rawWord })); panel.append(add);
-      const wiktionary = makeElement('a', 'dictionary-source-link', 'Check this word in Wiktionary');
+      const wiktionary = makeElement('a', 'dictionary-source-link', 'Open this word in Wiktionary');
       wiktionary.href = `https://en.wiktionary.org/wiki/${encodeURIComponent(rawWord)}`;
       wiktionary.target = '_blank'; wiktionary.rel = 'noopener noreferrer'; panel.append(wiktionary);
-      const almanac = makeElement('a', 'dictionary-source-link', 'Search root-based dictionaries (Hans Wehr / Lane)');
+      const almanac = makeElement('a', 'dictionary-source-link', 'Search Hans Wehr / Lane in Arabic Almanac');
       almanac.href = 'https://www.ejtaal.net/'; almanac.target = '_blank'; almanac.rel = 'noopener noreferrer'; panel.append(almanac);
     }
     if (found?.root) {
@@ -466,7 +593,7 @@
     }
   }
 
-  async function renderDictionary() {
+    async function renderDictionary() {
     const entries = await loadVocab(), query = ($('#dictSearch').value || '').trim().toLowerCase();
     const filtered = entries.filter(entry => `${entry.word} ${entry.translation} ${entry.root}`.toLowerCase().includes(query));
     $('#dictStats').textContent = `${entries.length} saved words · ${filtered.length} shown`;
