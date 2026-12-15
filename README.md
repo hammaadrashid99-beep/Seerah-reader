@@ -98,15 +98,14 @@ Third-party components:
 Nass is not affiliated with or endorsed by the authors of these third-party projects.
 
 
-## Separate quick translation (optional Google Cloud)
+## Dictionary coverage roadmap and source policy
 
-The reader has a separate one-word quick-translation action. It does not replace or overwrite the classical dictionary entry. It uses the Google Cloud Translation Basic API through the Cloudflare Worker, so the Google API key is never exposed in the browser.
+Nass currently uses a local personal glossary plus the English Wiktionary Arabic-definition endpoint. This is useful for breadth but is not a specialist classical lexicon, and missing entries are expected. The reader now generates a larger ranked set of conservative lookup forms (exact spelling first, then attached particles/article, then possible attached pronouns) before querying Wiktionary. It never treats a guessed root as a verified lemma.
 
-To enable it:
+The project [wizsk/arabic_lexicons](https://github.com/wizsk/arabic_lexicons) is a strong research candidate: its README describes 11 offline lexicons, and its source tree includes a bundled SQLite database and a schema for entries such as Lisān al-ʿArab, Maqāyīs al-Lugha, Lane's Lexicon and other dictionaries. Its own Sources.md states that some included modern dictionaries have less certain source status. The database is not bundled by Nass at this stage: a top-level GPL-3.0 software licence does not by itself prove that every bundled dataset is safe to redistribute, and a 47.7 MB archive is too large to add blindly to a GitHub Pages repository.
 
-1. Create or select a Google Cloud project, enable Cloud Translation API (Basic v2), and configure billing and budget alerts.
-2. Google currently provides the first 500,000 characters per month at no charge for NMT text translation, but billing must be enabled and usage above the allowance is charged. This is not an unlimited free service.
-3. From the `worker` folder, add the key as a Worker secret: `npx wrangler secret put GOOGLE_TRANSLATE_API_KEY`.
-4. Deploy the Worker again with `npx wrangler deploy`. The same `aiEndpoint` setting is used for both contextual analysis and quick translation.
+The separate [Arramooz project](https://github.com/linuxscout/arramooz) is a better candidate for morphology than English translation: its entries provide unvocalized/vocalized forms, roots, patterns, grammatical categories and Arabic definitions. Its data is GPL-2.0. It can improve lemma/root analysis, but should not be described as an Arabic-English translation dictionary.
 
-Quick translation is user-triggered and rate-limited. It returns a machine translation of the selected word only; a single Arabic word can have several meanings, so use the classical dictionary and surrounding sentence to verify it. The selected word and OCR text are sent to Google when this feature is used.
+Nass will keep its MIT application code separate from third-party lexicon datasets. Before importing any dataset, record the exact upstream source, licence, version, attribution and redistribution conditions. Do not include Hans Wehr or modern dictionary data unless the rights to redistribute that exact dataset are clear.
+
+Google Cloud Translation has deliberately been removed. Nass does not require a paid translation API.
