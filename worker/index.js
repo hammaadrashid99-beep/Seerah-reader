@@ -121,7 +121,7 @@ function uniqueArabicTerms(values) {
     if (!key || seen.has(key)) continue;
     seen.add(key);
     result.push(term);
-    if (result.length >= 5) break;
+    if (result.length >= 10) break;
   }
   return result;
 }
@@ -325,8 +325,8 @@ export default {
       }, 200, origin);
     }
 
-    if (request.method !== "POST" || !["/meaning", "/translate"].includes(url.pathname)) {
-      return json({ error: "Use POST /meaning, POST /translate or GET /health." }, 404, origin);
+    if (request.method !== "POST" || url.pathname !== "/meaning") {
+      return json({ error: "Use POST /meaning or GET /health." }, 404, origin);
     }
     if (!origin) return json({ error: "A browser origin is required." }, 403);
 
@@ -337,32 +337,6 @@ export default {
 
       const body = await request.json();
       if (JSON.stringify(body).length > 9000) return json({ error: "Request is too large." }, 413, origin);
-
-      if (url.pathname === "/translate") {
-        const word = String(body.word || "").trim();
-        if (!word || word.length > 90 || !/[\u0600-\u06FF]/.test(word)) {
-          return json({ error: "Provide one Arabic word (up to 90 characters)." }, 400, origin);
-        }
-        if (!env.GOOGLE_TRANSLATE_API_KEY) {
-          return json({ error: "Quick translation is not configured yet. Add the Google Cloud Translation API key as a Worker secret." }, 503, origin);
-        }
-        const googleUrl = new URL("https://translation.googleapis.com/language/translate/v2");
-        googleUrl.searchParams.set("key", env.GOOGLE_TRANSLATE_API_KEY);
-        const googleResponse = await fetch(googleUrl.toString(), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ q: word, source: "ar", target: "en", format: "text" }),
-          signal: AbortSignal.timeout(12000)
-        });
-        const googlePayload = await googleResponse.json();
-        if (!googleResponse.ok) {
-          const message = googlePayload?.error?.message || "Google Translate request failed.";
-          return json({ error: message }, googleResponse.status === 429 ? 429 : 502, origin);
-        }
-        const translatedText = googlePayload?.data?.translations?.[0]?.translatedText;
-        if (!translatedText) return json({ error: "Google Translate returned no translation." }, 502, origin);
-        return json({ translatedText, source: "Google Cloud Translation", note: "Machine translation; a single Arabic word may have several meanings depending on context." }, 200, origin);
-      }
 
       const result = await analyseMeaning(body, env);
       return json(result, 200, origin);
