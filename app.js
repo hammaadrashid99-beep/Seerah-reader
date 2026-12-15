@@ -584,7 +584,19 @@
     const excerptStart = Math.max(start, index - 3);
     const excerptEnd = Math.min(end, index + 3);
     const excerpt = lines.slice(excerptStart, excerptEnd + 1).map(line => line.text).filter(Boolean).join('\n');
+    // Keep a compact phrase around the tapped word for display/copy.
+    // The full OCR line and nearby excerpt remain available to contextual analysis.
+    const selectedWordIndex = lines[index].words.indexOf(word);
+    const phraseRadius = 2;
+    const phraseStart = Math.max(0, selectedWordIndex - phraseRadius);
+    const phraseEnd = Math.min(lines[index].words.length, selectedWordIndex + phraseRadius + 1);
+    const phrase = selectedWordIndex >= 0
+      ? lines[index].words.slice(phraseStart, phraseEnd)
+          .map(item => String(item.text || '').trim()).filter(Boolean).join(' ')
+      : lines[index].text;
+
     return {
+      phrase,
       line: lines[index].text,
       excerpt,
       bookTitle: state.activeBook?.title || state.activeBook?.name || 'Current book',
@@ -625,7 +637,7 @@
     if (!context?.excerpt) return;
     const card = makeElement('section', 'lookup-context-card');
     card.append(makeElement('div', 'lookup-context-heading', 'BOOK CONTEXT · PAGE ' + (context.page || state.page)));
-    const line = makeElement('p', 'lookup-context-line', context.line || context.excerpt);
+    const line = makeElement('p', 'lookup-context-line', context.phrase || context.line || context.excerpt);
     line.dir = 'rtl'; line.lang = 'ar';
     card.append(line);
     if (context.excerpt !== context.line) {
@@ -640,8 +652,8 @@
     const copy = makeElement('button', 'button outline context-copy-button', 'Copy phrase');
     copy.addEventListener('click', async () => {
       try {
-        // Copy the exact text shown to the reader, not a reconstructed sentence
-        // from the wider OCR context. This keeps the clipboard action predictable.
+        // Copy only the compact phrase displayed above. The wider OCR line and
+        // paragraph remain available separately for contextual meaning analysis.
         const text = String(card.querySelector('.lookup-context-line')?.textContent || '').trim();
         if (!text) throw new Error('There is no recognised phrase to copy.');
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser.');
