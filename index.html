@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#152a25">
   <meta name="description" content="A private Arabic PDF reader with on-demand Arabic OCR, tap-to-translate vocabulary, and a reusable personal glossary.">
   <title>SiraReader — قارئ السيرة</title>
-  <link rel="stylesheet" href="styles.css?v=20261215-wiktionary1">
+  <link rel="stylesheet" href="styles.css?v=20261215-translation-first">
 </head>
 <body>
   <header class="topbar">
@@ -67,7 +67,8 @@
         <div class="dictionary-toolbar">
           <label class="search-box"><span>⌕</span><input id="dictSearch" type="search" placeholder="Search Arabic or English…" autocomplete="off"></label>
           <button id="addWordBtn" class="button primary">＋ Add word</button>
-          <button id="exportVocab" class="button outline">Export JSON</button>
+          <button id="exportVocab" class="button outline">Export vocabulary</button>
+          <button id="exportLookups" class="button outline" disabled>Export offline lookups</button>
           <label class="button outline file-button">Import words<input id="importVocab" type="file" accept=".json,application/json" hidden></label>
           <label class="button outline file-button">Import old dict.js<input id="importLegacy" type="file" accept=".js,text/javascript,.txt" hidden></label>
         </div>
@@ -166,6 +167,6 @@
     <form method="dialog"><div class="dialog-head"><h2 id="confirmTitle">Confirm</h2><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><p id="confirmMessage"></p><div class="dialog-actions"><button class="button outline" value="cancel">Cancel</button><button id="confirmYes" class="button danger" value="confirm">Confirm</button></div></form>
   </dialog>
 
-  <script src="app.js?v=20261215-wiktionary1"></script>
+  <script src="app.js?v=20261215-translation-first"></script>
 </body>
 </html>
