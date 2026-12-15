@@ -236,7 +236,17 @@
         if (stem.length >= 3) addArticleVariants(stem);
       }
     }
-    return candidates.slice(0, 10);
+
+    // Inflected plural and dual forms often have no standalone dictionary page.
+    // Add the likely singular/adjectival stem as a lower-ranked lookup candidate.
+    for (const candidate of candidates.slice()) {
+      for (const suffix of ['ين', 'ون', 'ان', 'ات']) {
+        if (!candidate.endsWith(suffix)) continue;
+        const stem = candidate.slice(0, -suffix.length);
+        if (stem.length >= 3) addArticleVariants(stem);
+      }
+    }
+    return candidates.slice(0, 12);
   }
 
   function wiktionaryPlainText(html) {
