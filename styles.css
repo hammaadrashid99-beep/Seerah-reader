@@ -398,3 +398,7 @@ body{background:radial-gradient(ellipse at 18% -12%,rgba(63,119,112,.17),transpa
   .reader-workspace{grid-template-rows:minmax(0,1fr) 215px}
   .word-panel{background:#101a24}
 }
+
+.quick-translation-section{margin:14px 0;padding:12px;border:1px solid #31534b;border-radius:10px;background:#172b30}
+.quick-translation-result{font:600 16px/1.5 Lora,Georgia,serif;color:#e2f4ed;margin:7px 0 10px;overflow-wrap:anywhere}
+.quick-translation-button{width:100%}
