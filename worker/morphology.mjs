@@ -11,25 +11,35 @@ function normaliseCandidate(value) {
 
 export function buildLemmaCandidates(word) {
   const raw = String(word || "").normalize("NFC")
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[\p{M}\u0640]/gu, "")
     .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, "")
     .replace(/\s+/g, "").trim();
   const candidates = [];
   const add = value => {
     const term = String(value || "").trim();
-    if (term.length > 1 && !candidates.some(item => normaliseCandidate(item) === normaliseCandidate(term))) {
-      candidates.push(term);
-    }
+    if (term.length > 1 && !candidates.some(item => normaliseCandidate(item) === normaliseCandidate(term))) candidates.push(term);
   };
-  const addArticle = stem => {
+  const addBaseVariants = stem => {
     add(stem);
     if (stem.startsWith("ال") && stem.length > 4) add(stem.slice(2));
+    if (stem.startsWith("لل") && stem.length > 5) add(stem.slice(2));
   };
-  addArticle(raw);
+  addBaseVariants(raw);
+  const queue = [{ value: raw, depth: 0 }];
+  const seen = new Set([normaliseCandidate(raw)]);
   const proclitics = ["و", "ف", "ب", "ك", "ل"];
-  for (const prefix of proclitics) {
-    if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
-      addArticle(raw.slice(prefix.length));
+  while (queue.length && candidates.length < 12) {
+    const current = queue.shift();
+    if (current.depth >= 3) continue;
+    for (const prefix of proclitics) {
+      if (!current.value.startsWith(prefix) || current.value.length <= prefix.length + 2) continue;
+      const stem = current.value.slice(prefix.length);
+      addBaseVariants(stem);
+      const key = normaliseCandidate(stem);
+      if (!seen.has(key)) {
+        seen.add(key);
+        queue.push({ value: stem, depth: current.depth + 1 });
+      }
     }
   }
   const pronouns = ["كما", "هما", "كم", "كن", "هم", "هن", "نا", "ني", "ها", "ه", "ك", "ي"];
@@ -37,7 +47,7 @@ export function buildLemmaCandidates(word) {
     for (const suffix of pronouns) {
       if (!candidate.endsWith(suffix)) continue;
       const stem = candidate.slice(0, -suffix.length);
-      if (stem.length >= 3) addArticle(stem);
+      if (stem.length >= 3) addBaseVariants(stem);
     }
   }
   return candidates.slice(0, 8);
