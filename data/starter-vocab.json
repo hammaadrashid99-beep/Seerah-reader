@@ -1,73 +1,1118 @@
 {
   "schema": "sirareader-starter-vocab",
-  "version": 1,
+  "version": 2,
   "entries": [
-    {"word":"اللَّهُ","translation":"Allah; God","root":"أ ل ه","type":"Proper noun","note":"The proper name of God.","source":"Starter Seerah glossary"},
-    {"word":"الرَّسُولُ","translation":"the Messenger","root":"ر س ل","type":"Noun","note":"In this context, commonly referring to the Messenger of Allah ﷺ.","source":"Starter Seerah glossary"},
-    {"word":"النَّبِيُّ","translation":"the Prophet","root":"ن ب أ","type":"Noun","note":"A prophet; in Seerah context, the Prophet Muhammad ﷺ.","source":"Starter Seerah glossary"},
-    {"word":"الإِسْلَامُ","translation":"Islam; submission to Allah","root":"س ل م","type":"Noun","note":"The religion of Islam.","source":"Starter Seerah glossary"},
-    {"word":"الإِيمَانُ","translation":"faith; belief","root":"أ م ن","type":"Noun","note":"Faith or belief.","source":"Starter Seerah glossary"},
-    {"word":"الوَحْيُ","translation":"revelation","root":"و ح ي","type":"Noun","note":"Divine revelation.","source":"Starter Seerah glossary"},
-    {"word":"القُرْآنُ","translation":"the Qur'an","root":"ق ر أ","type":"Proper noun","note":"The revealed scripture of Islam.","source":"Starter Seerah glossary"},
-    {"word":"السِّيرَةُ","translation":"biography; life account","root":"س ي ر","type":"Noun","note":"In this project, the prophetic biography.","source":"Starter Seerah glossary"},
-    {"word":"الهِجْرَةُ","translation":"migration; the Hijrah","root":"ه ج ر","type":"Noun","note":"Especially the migration from Makkah to Madinah.","source":"Starter Seerah glossary"},
-    {"word":"الدَّعْوَةُ","translation":"invitation; call to Islam","root":"د ع و","type":"Noun","note":"Calling people to Islam.","source":"Starter Seerah glossary"},
-    {"word":"الصَّحَابَةُ","translation":"the Companions","root":"ص ح ب","type":"Noun","note":"The companions of the Prophet ﷺ.","source":"Starter Seerah glossary"},
-    {"word":"الصَّحَابِيُّ","translation":"a Companion","root":"ص ح ب","type":"Noun","note":"A companion of the Prophet ﷺ.","source":"Starter Seerah glossary"},
-    {"word":"المُهَاجِرُونَ","translation":"the emigrants","root":"ه ج ر","type":"Noun","note":"Those who migrated, especially from Makkah to Madinah.","source":"Starter Seerah glossary"},
-    {"word":"الأَنْصَارُ","translation":"the Helpers","root":"ن ص ر","type":"Proper noun","note":"The Muslims of Madinah who supported the emigrants.","source":"Starter Seerah glossary"},
-    {"word":"المَسْجِدُ","translation":"mosque","root":"س ج د","type":"Noun","note":"A place of prayer.","source":"Starter Seerah glossary"},
-    {"word":"الصَّلَاةُ","translation":"prayer","root":"ص ل و","type":"Noun","note":"The prescribed Muslim prayer.","source":"Starter Seerah glossary"},
-    {"word":"الزَّكَاةُ","translation":"zakat; obligatory alms","root":"ز ك و","type":"Noun","note":"Obligatory almsgiving.","source":"Starter Seerah glossary"},
-    {"word":"الصَّوْمُ","translation":"fasting","root":"ص و م","type":"Noun","note":"Fasting, especially in Ramadan.","source":"Starter Seerah glossary"},
-    {"word":"الحَجُّ","translation":"Hajj; pilgrimage","root":"ح ج ج","type":"Noun","note":"The pilgrimage to Makkah.","source":"Starter Seerah glossary"},
-    {"word":"الجَاهِلِيَّةُ","translation":"the pre-Islamic period","root":"ج ه ل","type":"Noun","note":"A term for the period before Islam.","source":"Starter Seerah glossary"},
-    {"word":"مَكَّةُ","translation":"Makkah","root":"","type":"Proper noun","note":"The city in which the Prophet ﷺ was born.","source":"Starter Seerah glossary"},
-    {"word":"المَدِينَةُ","translation":"Madinah; the city","root":"م د ن","type":"Proper noun","note":"The city to which the Prophet ﷺ migrated.","source":"Starter Seerah glossary"},
-    {"word":"يَثْرِبُ","translation":"Yathrib; the pre-Islamic name of Madinah","root":"","type":"Proper noun","note":"The name used for Madinah before the Hijrah.","source":"Starter Seerah glossary"},
-    {"word":"الطَّائِفُ","translation":"At-Ta'if","root":"","type":"Proper noun","note":"A city near Makkah.","source":"Starter Seerah glossary"},
-    {"word":"الحَبَشَةُ","translation":"Abyssinia (Habashah)","root":"","type":"Proper noun","note":"The destination of the early Muslim migration.","source":"Starter Seerah glossary"},
-    {"word":"قُرَيْشٌ","translation":"Quraysh","root":"ق ر ش","type":"Proper noun","note":"The tribe of the Prophet ﷺ.","source":"Starter Seerah glossary"},
-    {"word":"بَدْرٌ","translation":"Badr","root":"ب د ر","type":"Proper noun","note":"The location of the Battle of Badr.","source":"Starter Seerah glossary"},
-    {"word":"أُحُدٌ","translation":"Uhud","root":"أ ح د","type":"Proper noun","note":"The mountain near Madinah associated with the Battle of Uhud.","source":"Starter Seerah glossary"},
-    {"word":"الخَنْدَقُ","translation":"the trench","root":"","type":"Noun","note":"Associated with the Battle of the Trench (al-Khandaq).","source":"Starter Seerah glossary"},
-    {"word":"حُنَيْنٌ","translation":"Hunayn","root":"","type":"Proper noun","note":"The location of the Battle of Hunayn.","source":"Starter Seerah glossary"},
-    {"word":"تَبُوكُ","translation":"Tabuk","root":"","type":"Proper noun","note":"The location associated with the Expedition of Tabuk.","source":"Starter Seerah glossary"},
-    {"word":"خَيْبَرُ","translation":"Khaybar","root":"","type":"Proper noun","note":"An oasis and settlement north of Madinah.","source":"Starter Seerah glossary"},
-    {"word":"جِبْرِيلُ","translation":"Jibril (Gabriel)","root":"","type":"Proper noun","note":"The angel who conveyed revelation to the prophets.","source":"Starter Seerah glossary"},
-    {"word":"المَلَائِكَةُ","translation":"the angels","root":"م ل ك","type":"Noun","note":"Plural of مَلَكٌ.","source":"Starter Seerah glossary"},
-    {"word":"الوَفْدُ","translation":"delegation; visiting group","root":"و ف د","type":"Noun","note":"A group sent or arriving to meet a leader.","source":"Starter Seerah glossary"},
-    {"word":"القَافِلَةُ","translation":"caravan","root":"ق ف ل","type":"Noun","note":"A travelling group, often carrying trade goods.","source":"Starter Seerah glossary"},
-    {"word":"الرِّحْلَةُ","translation":"journey; trip","root":"ر ح ل","type":"Noun","note":"A journey or voyage.","source":"Starter Seerah glossary"},
-    {"word":"الجَيْشُ","translation":"army","root":"ج ي ش","type":"Noun","note":"An organised military force.","source":"Starter Seerah glossary"},
-    {"word":"الرَّايَةُ","translation":"banner; flag","root":"","type":"Noun","note":"A flag carried as a sign of a group or army.","source":"Starter Seerah glossary"},
-    {"word":"السَّيْفُ","translation":"sword","root":"س ي ف","type":"Noun","note":"A bladed weapon.","source":"Starter Seerah glossary"},
-    {"word":"الرُّمْحُ","translation":"spear","root":"ر م ح","type":"Noun","note":"A long-shafted weapon.","source":"Starter Seerah glossary"},
-    {"word":"الدِّرْعُ","translation":"armour; protective shield","root":"د ر ع","type":"Noun","note":"Protective equipment worn in battle.","source":"Starter Seerah glossary"},
-    {"word":"النَّاقَةُ","translation":"she-camel","root":"ن و ق","type":"Noun","note":"A female camel.","source":"Starter Seerah glossary"},
-    {"word":"الأَسِيرُ","translation":"prisoner; captive","root":"أ س ر","type":"Noun","note":"A person captured and held.","source":"Starter Seerah glossary"},
-    {"word":"الغَنِيمَةُ","translation":"war booty; spoils","root":"غ ن م","type":"Noun","note":"Property taken during a battle, discussed under Islamic rulings.","source":"Starter Seerah glossary"},
-    {"word":"النَّصْرُ","translation":"victory; help","root":"ن ص ر","type":"Noun","note":"Victory or divine assistance.","source":"Starter Seerah glossary"},
-    {"word":"الصَّبْرُ","translation":"patience; steadfastness","root":"ص ب ر","type":"Noun","note":"Remaining firm through difficulty.","source":"Starter Seerah glossary"},
-    {"word":"الرَّحْمَةُ","translation":"mercy","root":"ر ح م","type":"Noun","note":"Compassion and mercy.","source":"Starter Seerah glossary"},
-    {"word":"العَدْلُ","translation":"justice; fairness","root":"ع د ل","type":"Noun","note":"Fairness and giving each their due.","source":"Starter Seerah glossary"},
-    {"word":"الأَخْلَاقُ","translation":"manners; character","root":"خ ل ق","type":"Noun","note":"Moral character and conduct.","source":"Starter Seerah glossary"},
-    {"word":"الصِّدْقُ","translation":"truthfulness; honesty","root":"ص د ق","type":"Noun","note":"Being truthful.","source":"Starter Seerah glossary"},
-    {"word":"الأَمَانَةُ","translation":"trustworthiness; a trust","root":"أ م ن","type":"Noun","note":"Reliability and faithfully fulfilling a trust.","source":"Starter Seerah glossary"},
-    {"word":"الظُّلْمُ","translation":"injustice; wrongdoing","root":"ظ ل م","type":"Noun","note":"Acting unjustly or placing something where it does not belong.","source":"Starter Seerah glossary"},
-    {"word":"اليَتِيمُ","translation":"orphan","root":"ي ت م","type":"Noun","note":"A child who has lost their father before maturity (classical legal usage).","source":"Starter Seerah glossary"},
-    {"word":"الوَالِدُ","translation":"father; parent","root":"و ل د","type":"Noun","note":"A parent, often the father in this form.","source":"Starter Seerah glossary"},
-    {"word":"الوَالِدَةُ","translation":"mother","root":"و ل د","type":"Noun","note":"A mother.","source":"Starter Seerah glossary"},
-    {"word":"الجَدُّ","translation":"grandfather","root":"ج د د","type":"Noun","note":"A grandfather.","source":"Starter Seerah glossary"},
-    {"word":"العَمُّ","translation":"paternal uncle","root":"ع م م","type":"Noun","note":"Father's brother.","source":"Starter Seerah glossary"},
-    {"word":"الخَالُ","translation":"maternal uncle","root":"خ و ل","type":"Noun","note":"Mother's brother.","source":"Starter Seerah glossary"},
-    {"word":"القَرَابَةُ","translation":"kinship; family relation","root":"ق ر ب","type":"Noun","note":"A family or blood relationship.","source":"Starter Seerah glossary"},
-    {"word":"العَشِيرَةُ","translation":"clan; close kin","root":"ع ش ر","type":"Noun","note":"A person's wider family or clan.","source":"Starter Seerah glossary"},
-    {"word":"المَوْلِدُ","translation":"birth; birthplace","root":"و ل د","type":"Noun","note":"Birth or the place/time of birth.","source":"Starter Seerah glossary"},
-    {"word":"البِعْثَةُ","translation":"sending; the beginning of the prophetic mission","root":"ب ع ث","type":"Noun","note":"In Seerah context, the beginning of the Prophet's mission.","source":"Starter Seerah glossary"},
-    {"word":"المُعْجِزَةُ","translation":"miracle; sign","root":"ع ج ز","type":"Noun","note":"An extraordinary sign given by Allah to a prophet.","source":"Starter Seerah glossary"},
-    {"word":"الكَرَامَةُ","translation":"honour; dignity","root":"ك ر م","type":"Noun","note":"Honour or nobility.","source":"Starter Seerah glossary"},
-    {"word":"المُعَاهَدَةُ","translation":"treaty; pact","root":"ع ه د","type":"Noun","note":"A formal agreement between parties.","source":"Starter Seerah glossary"},
-    {"word":"المُصَالَحَةُ","translation":"reconciliation; making peace","root":"ص ل ح","type":"Noun","note":"Coming to a peaceful settlement.","source":"Starter Seerah glossary"}
+    {
+      "word": "اللَّهُ",
+      "translation": "Allah; God",
+      "root": "أ ل ه",
+      "type": "Proper noun",
+      "note": "The proper name of God.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرَّسُولُ",
+      "translation": "the Messenger",
+      "root": "ر س ل",
+      "type": "Noun",
+      "note": "In this context, commonly referring to the Messenger of Allah ﷺ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "النَّبِيُّ",
+      "translation": "the Prophet",
+      "root": "ن ب أ",
+      "type": "Noun",
+      "note": "A prophet; in Seerah context, the Prophet Muhammad ﷺ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الإِسْلَامُ",
+      "translation": "Islam; submission to Allah",
+      "root": "س ل م",
+      "type": "Noun",
+      "note": "The religion of Islam.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الإِيمَانُ",
+      "translation": "faith; belief",
+      "root": "أ م ن",
+      "type": "Noun",
+      "note": "Faith or belief.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الوَحْيُ",
+      "translation": "revelation",
+      "root": "و ح ي",
+      "type": "Noun",
+      "note": "Divine revelation.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "القُرْآنُ",
+      "translation": "the Qur'an",
+      "root": "ق ر أ",
+      "type": "Proper noun",
+      "note": "The revealed scripture of Islam.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "السِّيرَةُ",
+      "translation": "biography; life account",
+      "root": "س ي ر",
+      "type": "Noun",
+      "note": "In this project, the prophetic biography.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الهِجْرَةُ",
+      "translation": "migration; the Hijrah",
+      "root": "ه ج ر",
+      "type": "Noun",
+      "note": "Especially the migration from Makkah to Madinah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الدَّعْوَةُ",
+      "translation": "invitation; call to Islam",
+      "root": "د ع و",
+      "type": "Noun",
+      "note": "Calling people to Islam.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّحَابَةُ",
+      "translation": "the Companions",
+      "root": "ص ح ب",
+      "type": "Noun",
+      "note": "The companions of the Prophet ﷺ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّحَابِيُّ",
+      "translation": "a Companion",
+      "root": "ص ح ب",
+      "type": "Noun",
+      "note": "A companion of the Prophet ﷺ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُهَاجِرُونَ",
+      "translation": "the emigrants",
+      "root": "ه ج ر",
+      "type": "Noun",
+      "note": "Those who migrated, especially from Makkah to Madinah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَنْصَارُ",
+      "translation": "the Helpers",
+      "root": "ن ص ر",
+      "type": "Proper noun",
+      "note": "The Muslims of Madinah who supported the emigrants.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المَسْجِدُ",
+      "translation": "mosque",
+      "root": "س ج د",
+      "type": "Noun",
+      "note": "A place of prayer.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّلَاةُ",
+      "translation": "prayer",
+      "root": "ص ل و",
+      "type": "Noun",
+      "note": "The prescribed Muslim prayer.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الزَّكَاةُ",
+      "translation": "zakat; obligatory alms",
+      "root": "ز ك و",
+      "type": "Noun",
+      "note": "Obligatory almsgiving.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّوْمُ",
+      "translation": "fasting",
+      "root": "ص و م",
+      "type": "Noun",
+      "note": "Fasting, especially in Ramadan.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الحَجُّ",
+      "translation": "Hajj; pilgrimage",
+      "root": "ح ج ج",
+      "type": "Noun",
+      "note": "The pilgrimage to Makkah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الجَاهِلِيَّةُ",
+      "translation": "the pre-Islamic period",
+      "root": "ج ه ل",
+      "type": "Noun",
+      "note": "A term for the period before Islam.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مَكَّةُ",
+      "translation": "Makkah",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The city in which the Prophet ﷺ was born.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المَدِينَةُ",
+      "translation": "Madinah; the city",
+      "root": "م د ن",
+      "type": "Proper noun",
+      "note": "The city to which the Prophet ﷺ migrated.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "يَثْرِبُ",
+      "translation": "Yathrib; the pre-Islamic name of Madinah",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The name used for Madinah before the Hijrah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الطَّائِفُ",
+      "translation": "At-Ta'if",
+      "root": "",
+      "type": "Proper noun",
+      "note": "A city near Makkah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الحَبَشَةُ",
+      "translation": "Abyssinia (Habashah)",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The destination of the early Muslim migration.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "قُرَيْشٌ",
+      "translation": "Quraysh",
+      "root": "ق ر ش",
+      "type": "Proper noun",
+      "note": "The tribe of the Prophet ﷺ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "بَدْرٌ",
+      "translation": "Badr",
+      "root": "ب د ر",
+      "type": "Proper noun",
+      "note": "The location of the Battle of Badr.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أُحُدٌ",
+      "translation": "Uhud",
+      "root": "أ ح د",
+      "type": "Proper noun",
+      "note": "The mountain near Madinah associated with the Battle of Uhud.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الخَنْدَقُ",
+      "translation": "the trench",
+      "root": "",
+      "type": "Noun",
+      "note": "Associated with the Battle of the Trench (al-Khandaq).",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "حُنَيْنٌ",
+      "translation": "Hunayn",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The location of the Battle of Hunayn.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "تَبُوكُ",
+      "translation": "Tabuk",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The location associated with the Expedition of Tabuk.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "خَيْبَرُ",
+      "translation": "Khaybar",
+      "root": "",
+      "type": "Proper noun",
+      "note": "An oasis and settlement north of Madinah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "جِبْرِيلُ",
+      "translation": "Jibril (Gabriel)",
+      "root": "",
+      "type": "Proper noun",
+      "note": "The angel who conveyed revelation to the prophets.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المَلَائِكَةُ",
+      "translation": "the angels",
+      "root": "م ل ك",
+      "type": "Noun",
+      "note": "Plural of مَلَكٌ.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الوَفْدُ",
+      "translation": "delegation; visiting group",
+      "root": "و ف د",
+      "type": "Noun",
+      "note": "A group sent or arriving to meet a leader.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "القَافِلَةُ",
+      "translation": "caravan",
+      "root": "ق ف ل",
+      "type": "Noun",
+      "note": "A travelling group, often carrying trade goods.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرِّحْلَةُ",
+      "translation": "journey; trip",
+      "root": "ر ح ل",
+      "type": "Noun",
+      "note": "A journey or voyage.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الجَيْشُ",
+      "translation": "army",
+      "root": "ج ي ش",
+      "type": "Noun",
+      "note": "An organised military force.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرَّايَةُ",
+      "translation": "banner; flag",
+      "root": "",
+      "type": "Noun",
+      "note": "A flag carried as a sign of a group or army.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "السَّيْفُ",
+      "translation": "sword",
+      "root": "س ي ف",
+      "type": "Noun",
+      "note": "A bladed weapon.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرُّمْحُ",
+      "translation": "spear",
+      "root": "ر م ح",
+      "type": "Noun",
+      "note": "A long-shafted weapon.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الدِّرْعُ",
+      "translation": "armour; protective shield",
+      "root": "د ر ع",
+      "type": "Noun",
+      "note": "Protective equipment worn in battle.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "النَّاقَةُ",
+      "translation": "she-camel",
+      "root": "ن و ق",
+      "type": "Noun",
+      "note": "A female camel.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَسِيرُ",
+      "translation": "prisoner; captive",
+      "root": "أ س ر",
+      "type": "Noun",
+      "note": "A person captured and held.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الغَنِيمَةُ",
+      "translation": "war booty; spoils",
+      "root": "غ ن م",
+      "type": "Noun",
+      "note": "Property taken during a battle, discussed under Islamic rulings.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "النَّصْرُ",
+      "translation": "victory; help",
+      "root": "ن ص ر",
+      "type": "Noun",
+      "note": "Victory or divine assistance.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّبْرُ",
+      "translation": "patience; steadfastness",
+      "root": "ص ب ر",
+      "type": "Noun",
+      "note": "Remaining firm through difficulty.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرَّحْمَةُ",
+      "translation": "mercy",
+      "root": "ر ح م",
+      "type": "Noun",
+      "note": "Compassion and mercy.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "العَدْلُ",
+      "translation": "justice; fairness",
+      "root": "ع د ل",
+      "type": "Noun",
+      "note": "Fairness and giving each their due.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَخْلَاقُ",
+      "translation": "manners; character",
+      "root": "خ ل ق",
+      "type": "Noun",
+      "note": "Moral character and conduct.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصِّدْقُ",
+      "translation": "truthfulness; honesty",
+      "root": "ص د ق",
+      "type": "Noun",
+      "note": "Being truthful.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَمَانَةُ",
+      "translation": "trustworthiness; a trust",
+      "root": "أ م ن",
+      "type": "Noun",
+      "note": "Reliability and faithfully fulfilling a trust.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الظُّلْمُ",
+      "translation": "injustice; wrongdoing",
+      "root": "ظ ل م",
+      "type": "Noun",
+      "note": "Acting unjustly or placing something where it does not belong.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "اليَتِيمُ",
+      "translation": "orphan",
+      "root": "ي ت م",
+      "type": "Noun",
+      "note": "A child who has lost their father before maturity (classical legal usage).",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الوَالِدُ",
+      "translation": "father; parent",
+      "root": "و ل د",
+      "type": "Noun",
+      "note": "A parent, often the father in this form.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الوَالِدَةُ",
+      "translation": "mother",
+      "root": "و ل د",
+      "type": "Noun",
+      "note": "A mother.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الجَدُّ",
+      "translation": "grandfather",
+      "root": "ج د د",
+      "type": "Noun",
+      "note": "A grandfather.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "العَمُّ",
+      "translation": "paternal uncle",
+      "root": "ع م م",
+      "type": "Noun",
+      "note": "Father's brother.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الخَالُ",
+      "translation": "maternal uncle",
+      "root": "خ و ل",
+      "type": "Noun",
+      "note": "Mother's brother.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "القَرَابَةُ",
+      "translation": "kinship; family relation",
+      "root": "ق ر ب",
+      "type": "Noun",
+      "note": "A family or blood relationship.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "العَشِيرَةُ",
+      "translation": "clan; close kin",
+      "root": "ع ش ر",
+      "type": "Noun",
+      "note": "A person's wider family or clan.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المَوْلِدُ",
+      "translation": "birth; birthplace",
+      "root": "و ل د",
+      "type": "Noun",
+      "note": "Birth or the place/time of birth.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "البِعْثَةُ",
+      "translation": "sending; the beginning of the prophetic mission",
+      "root": "ب ع ث",
+      "type": "Noun",
+      "note": "In Seerah context, the beginning of the Prophet's mission.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُعْجِزَةُ",
+      "translation": "miracle; sign",
+      "root": "ع ج ز",
+      "type": "Noun",
+      "note": "An extraordinary sign given by Allah to a prophet.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الكَرَامَةُ",
+      "translation": "honour; dignity",
+      "root": "ك ر م",
+      "type": "Noun",
+      "note": "Honour or nobility.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُعَاهَدَةُ",
+      "translation": "treaty; pact",
+      "root": "ع ه د",
+      "type": "Noun",
+      "note": "A formal agreement between parties.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُصَالَحَةُ",
+      "translation": "reconciliation; making peace",
+      "root": "ص ل ح",
+      "type": "Noun",
+      "note": "Coming to a peaceful settlement.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "رَبِّ",
+      "translation": "Lord; Master",
+      "root": "ر ب ب",
+      "type": "Noun",
+      "note": "In رَبِّ الْعَالَمِينَ: Lord of all the worlds.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "العَالَمِينَ",
+      "translation": "the worlds; all creation",
+      "root": "ع ل م",
+      "type": "Noun",
+      "note": "In the opening praise: 'Lord of all worlds'.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "سَيِّدِ",
+      "translation": "master; chief; leader",
+      "root": "س و د",
+      "type": "Noun",
+      "note": "In سيد المرسلين: the master or foremost of the messengers.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُرْسَلِينَ",
+      "translation": "the messengers; those who were sent",
+      "root": "ر س ل",
+      "type": "Noun",
+      "note": "Plural of مُرْسَل; here referring to the messengers.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "السَّلَامُ",
+      "translation": "peace; greeting of peace",
+      "root": "س ل م",
+      "type": "Noun",
+      "note": "Part of the opening formula الصلاة والسلام.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أَصْحَابِهِ",
+      "translation": "his companions; his associates",
+      "root": "ص ح ب",
+      "type": "Noun",
+      "note": "أصحاب with the attached pronoun ـه ('his').",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الطَّيِّبِينَ",
+      "translation": "the good; the pure; the virtuous",
+      "root": "ط ي ب",
+      "type": "Adjective",
+      "note": "A plural masculine form describing the Companions.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أَجْمَعِينَ",
+      "translation": "all of them; altogether",
+      "root": "ج م ع",
+      "type": "Adjective",
+      "note": "Used for emphasis after a plural group: all of them.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "بَعْدُ",
+      "translation": "thereafter; to proceed",
+      "root": "ب ع د",
+      "type": "Adverb / phrase",
+      "note": "In a book's opening formula, وبعد signals 'to proceed'.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "طَلَبَ",
+      "translation": "he asked; he requested",
+      "root": "ط ل ب",
+      "type": "Verb",
+      "note": "In فقد طلب مني: 'he asked me'.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الإِخْوَةِ",
+      "translation": "brothers; brethren",
+      "root": "أ خ و",
+      "type": "Noun",
+      "note": "Often used for fellow Muslims or colleagues, not only biological brothers.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الكِرَامِ",
+      "translation": "the honourable; the noble; the generous",
+      "root": "ك ر م",
+      "type": "Adjective / noun",
+      "note": "A respectful description of the brothers.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "تَأْلِيفِ",
+      "translation": "composition; compiling; authorship",
+      "root": "أ ل ف",
+      "type": "Verbal noun",
+      "note": "Maṣdar of ألّف. In تأليف كتاب it means composing or compiling a book; the person who authors it is مُؤَلِّف.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "كِتَابٍ",
+      "translation": "a book; a written work",
+      "root": "ك ت ب",
+      "type": "Noun",
+      "note": "In تأليف كتاب: the book being composed.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مُخْتَصَرٍ",
+      "translation": "concise; abridged; an abridgement",
+      "root": "خ ص ر",
+      "type": "Noun / adjective",
+      "note": "Here it describes a concise book; as a noun it can mean an abridgement.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "جَامِعٍ",
+      "translation": "comprehensive; inclusive; bringing together",
+      "root": "ج م ع",
+      "type": "Adjective",
+      "note": "Describes a work that brings together the main material.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "عَامَّةِ",
+      "translation": "the general public; ordinary people",
+      "root": "ع م م",
+      "type": "Noun",
+      "note": "In لعامة الناس: for ordinary people or the general public.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "النَّاسِ",
+      "translation": "people; humankind",
+      "root": "أ ن س",
+      "type": "Noun",
+      "note": "A general word for people.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "اعْتَذَرْتُ",
+      "translation": "I excused myself; I politely declined",
+      "root": "ع ذ ر",
+      "type": "Verb",
+      "note": "First-person past form; in this passage the writer says he initially declined the request.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "بِدَايَةِ",
+      "translation": "beginning; start",
+      "root": "ب د أ",
+      "type": "Noun",
+      "note": "In في بداية الأمر: at the beginning of the matter.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَمْرِ",
+      "translation": "the matter; the affair; the situation",
+      "root": "أ م ر",
+      "type": "Noun",
+      "note": "In this passage, الأمر means the matter or situation.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "انْشِغَالِي",
+      "translation": "my being occupied; my preoccupation",
+      "root": "ش غ ل",
+      "type": "Noun",
+      "note": "انشغال with the attached first-person possessive ـي.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مَشْرُوعِي",
+      "translation": "my project; my undertaking",
+      "root": "ش ر ع",
+      "type": "Noun",
+      "note": "مشروع with the attached first-person possessive ـي.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "خِدْمَةِ",
+      "translation": "service; serving",
+      "root": "خ د م",
+      "type": "Noun",
+      "note": "In خدمة السيرة: serving or working in the field of Seerah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مُتَطَلَّبَاتِهَا",
+      "translation": "its requirements; its needs",
+      "root": "ط ل ب",
+      "type": "Noun",
+      "note": "متطلبات with the attached feminine pronoun ـها ('its').",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "عَاوَدُوا",
+      "translation": "they returned to; they repeated; they resumed",
+      "root": "ع و د",
+      "type": "Verb",
+      "note": "In this passage, they contacted the writer again.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الاتِّصَالِ",
+      "translation": "contact; communication; contacting",
+      "root": "و ص ل",
+      "type": "Noun",
+      "note": "In عاودوا الاتصال بي: they contacted me again.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مَرَّةً",
+      "translation": "once; a time; an occasion",
+      "root": "م ر ر",
+      "type": "Noun",
+      "note": "In مرة أخرى: once again.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "إِلْحَاحٍ",
+      "translation": "insistence; persistence",
+      "root": "ل ح ح",
+      "type": "Noun",
+      "note": "Repeated urging or insistence.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أَنْظُرَ",
+      "translation": "I consider; I look; I examine",
+      "root": "ن ظ ر",
+      "type": "Verb",
+      "note": "In سأنظر في ذلك: I will consider the matter.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أَتَصَفَّحُ",
+      "translation": "I browse through; I look through",
+      "root": "ص ف ح",
+      "type": "Verb",
+      "note": "Here, browsing through or examining books.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُخْتَصَرَاتِ",
+      "translation": "the abridgements; concise works",
+      "root": "خ ص ر",
+      "type": "Noun",
+      "note": "Plural of مختصر; here, concise books on the Seerah.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُتَقَدِّمِينَ",
+      "translation": "the earlier writers; predecessors",
+      "root": "ق د م",
+      "type": "Noun",
+      "note": "In this passage, earlier authors who wrote Seerah abridgements.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المُتَأَخِّرِينَ",
+      "translation": "the later writers; successors",
+      "root": "أ خ ر",
+      "type": "Noun",
+      "note": "In this passage, later authors who wrote Seerah abridgements.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "وَجَدْتُ",
+      "translation": "I found",
+      "root": "و ج د",
+      "type": "Verb",
+      "note": "First-person past form.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "جُهُودًا",
+      "translation": "efforts; endeavours",
+      "root": "ج ه د",
+      "type": "Noun",
+      "note": "Here, the work and efforts of earlier authors.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مُبَارَكَةً",
+      "translation": "blessed; fruitful",
+      "root": "ب ر ك",
+      "type": "Adjective",
+      "note": "Describes the valuable efforts of those writers.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "سَطَّرَهَا",
+      "translation": "which they set down in writing",
+      "root": "س ط ر",
+      "type": "Verb",
+      "note": "سطرَ with the attached object pronoun ـها ('it/them').",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الفَوَائِدِ",
+      "translation": "benefits; useful points; insights",
+      "root": "",
+      "type": "Noun",
+      "note": "Useful points or benefits gathered from study.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "التَّرْجِيحَاتِ",
+      "translation": "preferred views; judgements of which opinion is stronger",
+      "root": "ر ج ح",
+      "type": "Noun",
+      "note": "Plural of ترجيح; weighing evidence and preferring the stronger view.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "التَّحْقِيقَاتِ",
+      "translation": "verifications; critical investigations",
+      "root": "ح ق ق",
+      "type": "Noun",
+      "note": "In scholarly writing, checking and critically verifying reports or claims.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أَظُنُّ",
+      "translation": "I think; I suppose",
+      "root": "ظ ن ن",
+      "type": "Verb",
+      "note": "First-person present form.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "كَثِيرًا",
+      "translation": "much; a lot; many",
+      "root": "ك ث ر",
+      "type": "Adverb / adjective",
+      "note": "The amount or number is large.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "تُوجَدُ",
+      "translation": "is found; exists",
+      "root": "و ج د",
+      "type": "Verb",
+      "note": "In this passage: are found / exist.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مَجْمُوعَةً",
+      "translation": "gathered; collected; compiled",
+      "root": "ج م ع",
+      "type": "Adjective / passive participle",
+      "note": "Describes material brought together in one place.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "انْشَرَحَ",
+      "translation": "became open; felt relieved or encouraged",
+      "root": "ش ر ح",
+      "type": "Verb",
+      "note": "In انشرح صدري: I felt encouraged / my heart was at ease.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "صَدْرِي",
+      "translation": "my chest; my heart",
+      "root": "ص د ر",
+      "type": "Noun",
+      "note": "Often used figuratively for one's inner feeling or resolve.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "كِتَابَةِ",
+      "translation": "writing; composition",
+      "root": "ك ت ب",
+      "type": "Noun",
+      "note": "The act of writing or composing a text.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مَتِينٍ",
+      "translation": "solid; firm; substantial",
+      "root": "م ت ن",
+      "type": "Adjective",
+      "note": "Describes a work as substantial or firmly constructed.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "يَتَعَدَّى",
+      "translation": "it goes beyond; it exceeds",
+      "root": "ع د و",
+      "type": "Verb",
+      "note": "In لا يتعدى الجزء: it does not exceed the volume/part.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الجُزْءِ",
+      "translation": "the part; the volume; the section",
+      "root": "ج ز أ",
+      "type": "Noun",
+      "note": "For a book, جزء can mean a volume or part.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "شَرْطِي",
+      "translation": "my condition; my requirement",
+      "root": "ش ر ط",
+      "type": "Noun",
+      "note": "شرط with the first-person possessive ـي.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرَّاجِحَ",
+      "translation": "the stronger or preferred view",
+      "root": "ر ج ح",
+      "type": "Adjective / noun",
+      "note": "A view judged stronger after weighing evidence.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الحَدَثِ",
+      "translation": "the event; the incident",
+      "root": "ح د ث",
+      "type": "Noun",
+      "note": "Used here for a historical event.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الخِلَافَ",
+      "translation": "disagreement; difference of opinion",
+      "root": "خ ل ف",
+      "type": "Noun",
+      "note": "A difference among scholars or historical reports.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "المَوَاضِعِ",
+      "translation": "the places; the instances; the passages",
+      "root": "و ض ع",
+      "type": "Noun",
+      "note": "Can refer to the specific points or passages where disagreement occurs.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "قَوِيٍّ",
+      "translation": "strong; substantial",
+      "root": "ق و ي",
+      "type": "Adjective",
+      "note": "Describes a strong disagreement.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الرِّوَايَاتِ",
+      "translation": "reports; narrations; transmitted accounts",
+      "root": "ر و ي",
+      "type": "Noun",
+      "note": "Accounts or reports transmitted by narrators.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "تَوَارِيخِ",
+      "translation": "dates; chronologies",
+      "root": "أ ر خ",
+      "type": "Noun",
+      "note": "The dates assigned to historical events.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الأَحْدَاثِ",
+      "translation": "events; incidents",
+      "root": "ح د ث",
+      "type": "Noun",
+      "note": "Plural of حدث.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "غَرِيبَةَ",
+      "translation": "unfamiliar; uncommon; strange",
+      "root": "غ ر ب",
+      "type": "Adjective",
+      "note": "Here, unfamiliar or uncommon words that need explanation.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "شَرْحًا",
+      "translation": "explanation; commentary",
+      "root": "ش ر ح",
+      "type": "Noun",
+      "note": "An explanation of a word or passage.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "القَارِئِ",
+      "translation": "the reader",
+      "root": "ق ر أ",
+      "type": "Noun",
+      "note": "The person reading the book.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "فَهْمِهَا",
+      "translation": "understanding it; understanding them",
+      "root": "ف ه م",
+      "type": "Noun / verb form",
+      "note": "فهم with the attached feminine pronoun ـها; the referent depends on context.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "تَكْرَارِ",
+      "translation": "repetition; doing something again",
+      "root": "ك ر ر",
+      "type": "Noun",
+      "note": "Repeating an explanation or other material.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "سَبَقَ",
+      "translation": "he preceded; it came before",
+      "root": "س ب ق",
+      "type": "Verb",
+      "note": "In ما سبق شرحه: what has already been explained.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "مُرَاجَعَةِ",
+      "translation": "review; reference; checking",
+      "root": "ر ج ع",
+      "type": "Noun",
+      "note": "In this passage, referring back to or consulting another page.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "الصَّفْحَةِ",
+      "translation": "the page",
+      "root": "ص ف ح",
+      "type": "Noun",
+      "note": "A page of a book.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "عُذْرِي",
+      "translation": "my excuse; my reason",
+      "root": "ع ذ ر",
+      "type": "Noun",
+      "note": "عذر with the first-person possessive ـي.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "أُرِيدُ",
+      "translation": "I want; I intend",
+      "root": "ر و د",
+      "type": "Verb",
+      "note": "First-person present form.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "غَيْرَ",
+      "translation": "other than; besides; not",
+      "root": "غ ي ر",
+      "type": "Noun / particle",
+      "note": "In غير الصفحة: other than the page.",
+      "source": "Starter Seerah glossary"
+    },
+    {
+      "word": "يَحْتَاجُ",
+      "translation": "he needs; it requires",
+      "root": "ح و ج",
+      "type": "Verb",
+      "note": "In this passage: the reader does not need to consult another page.",
+      "source": "Starter Seerah glossary"
+    }
   ]
 }
