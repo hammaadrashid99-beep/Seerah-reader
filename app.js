@@ -143,23 +143,41 @@
 
   // Arabic conjunctions may be attached to a word without spaces.
   // Try the exact OCR form first, then a conservative conjunction-stripped form.
-  function vocabLookupKeys(word) {
-    const primary = vocabKey(word);
-    const keys = [primary];
-    const raw = String(word || '').normalize('NFC')
+  function exactArabicKey(value) {
+    return String(value || '').normalize('NFC')
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
-    // Try common attached conjunctions and prepositions only as fallback candidates.
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '')
+      .replace(/\s+/g, '').trim();
+  }
+
+  function vocabLookupKeys(word) {
+    const raw = exactArabicKey(word);
+    const keys = [raw];
+    // Remove a conjunction/preposition only as a second, explicitly approximate candidate.
     for (const prefix of ['و', 'ف', 'ب', 'ك', 'ل']) {
       if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
-        const candidate = vocabKey(raw.slice(prefix.length));
+        const candidate = raw.slice(prefix.length);
         if (candidate && !keys.includes(candidate)) keys.push(candidate);
       }
     }
     return keys;
   }
 
-  function wiktionaryCandidates(rawWord) {
+  function findLocalVocabMatch(rawWord, entries) {
+    const exactKeys = vocabLookupKeys(rawWord);
+    for (let i = 0; i < exactKeys.length; i++) {
+      const match = entries.find(item => exactArabicKey(item.word) === exactKeys[i]);
+      if (match) return { entry: match, approximate: i > 0 };
+    }
+
+    // Fall back to hamza/article/orthographic normalisation only when it produces one unique entry.
+    const looseKeys = new Set(exactKeys.map(key => normaliseArabic(key)));
+    const looseMatches = entries.filter(item => looseKeys.has(vocabKey(item.word)));
+    if (looseMatches.length === 1) return { entry: looseMatches[0], approximate: true };
+    return null;
+  }
+
+    function wiktionaryCandidates(rawWord) {
     const raw = String(rawWord || '').normalize('NFC')
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
       .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
@@ -557,8 +575,9 @@
   async function lookupWord(rawWord, node) {
     document.querySelectorAll('.ocr-word.selected').forEach(item => item.classList.remove('selected'));
     node.classList.add('selected');
-    const candidateKeys = new Set(vocabLookupKeys(rawWord)), entries = await loadVocab();
-    const found = entries.find(item => candidateKeys.has(vocabKey(item.word)));
+    const entries = await loadVocab();
+    const localMatch = findLocalVocabMatch(rawWord, entries);
+    const found = localMatch?.entry || null;
     const panel = $('#wordPanel'); panel.replaceChildren();
     const word = makeElement('div', 'lookup-word', rawWord); word.dir = 'rtl'; panel.append(word);
     const attached = findAttachedPronoun(rawWord, entries);
@@ -566,7 +585,9 @@
     if (found) {
       panel.append(makeElement('div', 'lookup-section-kicker', 'MEANING'));
       panel.append(makeElement('div', 'lookup-meaning lookup-meaning-primary', found.translation));
-      panel.append(makeElement('p', 'lookup-source-line', 'Local dictionary · ' + (found.source || 'Your saved vocabulary')));
+      panel.append(makeElement('p', 'lookup-source-line',
+        (localMatch.approximate ? 'Possible local spelling match · verify this form' : 'Local dictionary') +
+        ' · ' + (found.source || 'Your saved vocabulary')));
       if (found.note) appendDisclosure(panel, 'Usage and grammar', [
         makeElement('p', 'lookup-note', found.note)
       ]);
