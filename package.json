@@ -5,7 +5,8 @@
   "description": "Private Arabic PDF reader with on-demand Arabic OCR and a reusable personal vocabulary bank.",
   "scripts": {
     "check": "node --check app.js",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.mjs"
   },
   "license": "MIT"
 }
