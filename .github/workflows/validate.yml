@@ -1,4 +1,4 @@
-name: Validate SiraReader
+name: Validate Nass
 
 on:
   push:
@@ -17,9 +17,12 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check config.js
+          node --input-type=module --check < worker/index.js
       - name: Validate starter vocabulary JSON
-        run: node -e "const d = require('./data/starter-vocab.json'); if (!Array.isArray(d.entries)) process.exit(1); console.log(d.entries.length + ' starter entries');"
+        run: node -e "const d = require('./data/starter-vocab.json'); if (!Array.isArray(d.entries)) process.exit(1); if (d.schema !== 'nass-starter-vocab') process.exit(1); console.log(d.entries.length + ' starter entries');"
       - name: Check HTML element references
         run: |
           node <<'NODE'
