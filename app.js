@@ -75,12 +75,14 @@
     });
   }
 
+  // Canonical spelling normalisation only. Do not strip articles/clitics or
+  // merge ة with ه: those operations create false dictionary matches.
   function normaliseArabic(value) {
     return String(value || '').normalize('NFC')
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
       .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '')
-      .replace(/^[وف](?=ال)/, '').replace(/^ال/, '').replace(/\s+/g, '').trim();
+      .replace(/\s+/g, '').trim();
   }
   const vocabKey = word => normaliseArabic(word);
 
@@ -190,13 +192,32 @@
       const term = String(value || '').trim();
       if (term.length > 1 && !candidates.includes(term)) candidates.push(term);
     };
-    // Never guess a root or strip an attached pronoun for a translation lookup.
-    // Try the OCR spelling first, then common attached conjunctions/prepositions only.
-    add(raw);
-    for (const prefix of ['و', 'ف', 'ب', 'ك', 'ل']) {
-      if (raw.startsWith(prefix) && raw.length > prefix.length + 2) add(raw.slice(prefix.length));
+    const prefixes = ['و', 'ف', 'ب', 'ك', 'ل'];
+    const pronouns = ['كما', 'هما', 'كم', 'كن', 'هم', 'هن', 'نا', 'ني', 'ها', 'ه', 'ك', 'ي'];
+    const addArticleVariants = stem => {
+      add(stem);
+      if (stem.startsWith('ال') && stem.length > 4) add(stem.slice(2));
+    };
+    // Exact OCR form always wins. Then peel one proclitic at a time and
+    // optionally the definite article; never infer a triliteral root here.
+    addArticleVariants(raw);
+    for (const prefix of prefixes) {
+      if (!raw.startsWith(prefix) || raw.length <= prefix.length + 2) continue;
+      const stem = raw.slice(prefix.length);
+      addArticleVariants(stem);
     }
-    return candidates.slice(0, 6);
+    // Attached object/possessive pronouns are removed only as a lower-ranked
+    // candidate. Preserve ة so feminine nouns are not mistaken for ـه.
+    const current = candidates.slice();
+    for (const candidate of current) {
+      for (const suffix of pronouns) {
+        if (!candidate.endsWith(suffix)) continue;
+        const stem = candidate.slice(0, -suffix.length);
+        if (stem.length < 3) continue;
+        addArticleVariants(stem);
+      }
+    }
+    return candidates.slice(0, 10);
   }
 
   function wiktionaryPlainText(html) {
@@ -321,7 +342,32 @@
   }
 
   async function loadVocab() {
-    state.vocabCache = (await dbRequest(VOCAB, 'readonly', 'getAll')) || [];
+    const stored = (await dbRequest(VOCAB, 'readonly', 'getAll')) || [];
+    const canonical = new Map();
+    for (const entry of stored) {
+      const key = vocabKey(entry.word);
+      if (!key) continue;
+      const candidate = { ...entry, key };
+      const current = canonical.get(key);
+      if (!current || (candidate.updatedAt || 0) > (current.updatedAt || 0)) canonical.set(key, candidate);
+    }
+    // Migrate keys created by older normalisation (which incorrectly removed
+    // articles and merged ة/ه). Keep the newest record if old keys collide.
+    const needsMigration = stored.length !== canonical.size ||
+      stored.some(entry => entry.key !== vocabKey(entry.word));
+    if (needsMigration) {
+      const db = await openDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(VOCAB, 'readwrite');
+        const store = tx.objectStore(VOCAB);
+        stored.forEach(entry => store.delete(entry.key));
+        canonical.forEach(entry => store.put(entry));
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error('Could not update vocabulary index.'));
+        tx.onabort = () => reject(tx.error || new Error('Vocabulary index update was cancelled.'));
+      });
+    }
+    state.vocabCache = [...canonical.values()];
     state.vocabCache.sort((a, b) => a.word.localeCompare(b.word, 'ar'));
     return state.vocabCache;
   }
