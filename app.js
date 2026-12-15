@@ -1143,12 +1143,16 @@
 
   async function importContextMeanings(items) {
     let added = 0;
+    const existing = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
     for (const item of items || []) {
       const word = String(item.word || '').trim();
       const translation = String(item.translation || '').trim();
       const context = String(item.context || '').trim();
       const wordKey = vocabKey(word);
       if (!wordKey || !translation || !context) continue;
+      const duplicate = existing.find(entry =>
+        entry.wordKey === wordKey && normaliseContext(entry.context) === normaliseContext(context));
+      if (duplicate) continue;
       const record = {
         id: String(item.id || ('context-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9))),
         wordKey, word, translation, context,
@@ -1159,6 +1163,7 @@
         updatedAt: Number(item.updatedAt) || Date.now()
       };
       await dbRequest(CONTEXT_MEANINGS, 'readwrite', 'put', record);
+      existing.push(record);
       added++;
     }
     return added;
