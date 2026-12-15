@@ -999,6 +999,7 @@
     appendPageContext(panel, context);
     const contextMatch = await appendSavedContextMeanings(panel, rawWord, context, node);
     if (!node.isConnected || !node.classList.contains('selected')) return;
+    appendQuickTranslation(panel, rawWord, context, node);
     const attached = findAttachedPronoun(rawWord, entries);
 
     if (context?.excerpt && !contextMatch) {
@@ -1078,11 +1079,9 @@
       const edit = makeElement('button', 'button outline morphology-action', 'Edit saved meaning');
       edit.addEventListener('click', () => openWordDialog(found));
       panel.append(edit);
-      appendQuickTranslation(panel, rawWord, context, node);
       return;
     }
 
-    appendQuickTranslation(panel, rawWord, context, node);
     const searching = makeElement('p', 'lookup-state lookup-loading', 'Searching the dictionary…');
     panel.append(searching);
     try {
