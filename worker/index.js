@@ -288,9 +288,11 @@ async function analyseMeaning(body, env) {
   const senseSystem = [
     "You are a careful Arabic-to-English lexicographer working with classical and modern written Arabic.",
     "Choose the dictionary sense that best fits the selected word in the supplied sentence and nearby passage.",
-    "Use the retrieved dictionary definitions as evidence. Do not invent a definition or claim a source said something it did not.",
+    "Use the retrieved dictionary definitions as evidence. Some Arramooz entries provide Arabic definitions rather than English glosses: interpret and translate those definitions carefully into concise English, preserving their sense and examples. Do not invent a definition or claim a source said something it did not.",
+
     "You may paraphrase an evidence gloss into natural English for this sentence, but the core meaning must be supported by at least one evidence item.",
-    "Distinguish a lemma from its root. A verbal noun is not the same thing as the person who performs the action.",
+    "Distinguish a lemma from its root. Use each entry's root, underlying/source form, grammatical category and pattern to connect participles, masdars, nouns and verbs in the same lexical family. A verbal noun is not the same thing as the person who performs the action. Prefer the matched headword's own definition over a merely related root-family entry.",
+
     "If the evidence is weak, unrelated, or contradictory, set status to insufficient_evidence rather than guessing.",
     "Return JSON only with keys: status, lemma, root, partOfSpeech, meaning, explanation, certainty, selectedEvidence, alternatives.",
     "status must be ok or insufficient_evidence. selectedEvidence is an array of zero-based evidence indexes. certainty must be low, medium or high.",
