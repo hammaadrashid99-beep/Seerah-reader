@@ -61,6 +61,71 @@ async function askModel(env, system, user, maxTokens = 320) {
   return parseModelJson(output);
 }
 
+const ARRAMOOZ_BASE = "https://raw.githubusercontent.com/hammaadrashid99-beep/Seerah-reader/main/data/arramooz-";
+const ARRAMOOZ_SHARDS = 10;
+
+async function getCachedArramoozShard(index) {
+  const url = ARRAMOOZ_BASE + String(index).padStart(2, "0") + ".json";
+  const request = new Request(url);
+  const cache = caches.default;
+  let response = await cache.match(request);
+  if (!response) {
+    response = await fetch(request, { headers: { "Accept": "application/json" } });
+    if (!response.ok) return [];
+    response = new Response(await response.text(), {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" }
+    });
+    await cache.put(request, response.clone());
+  }
+  try {
+    const data = await response.json();
+    return Array.isArray(data.entries) ? data.entries : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function normaliseArramoozKey(value) {
+  return String(value || "").normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+    .replace(/[\\u0622\\u0623\\u0625\\u0671]/g, "ا")
+    .replace(/\\u0649/g, "ي")
+    .replace(/\\s+/g, "").trim();
+}
+
+async function getArramoozDictionaryEvidence(terms) {
+  const wanted = new Set((terms || []).map(normaliseArramoozKey).filter(Boolean));
+  if (!wanted.size) return [];
+  const shards = await Promise.all(Array.from({ length: ARRAMOOZ_SHARDS }, (_, i) => getCachedArramoozShard(i + 1)));
+  const matches = [];
+  const matchedRoots = new Set();
+  for (const entries of shards) {
+    for (const item of entries) {
+      const word = item[0], root = item[1], origin = item[2], type = item[3], pattern = item[4], arabicDefinition = item[5], vocalized = item[6];
+      if (!word || !root || !arabicDefinition) continue;
+      if (!wanted.has(normaliseArramoozKey(word))) continue;
+      matchedRoots.add(normaliseArramoozKey(root));
+      matches.push({ headword: vocalized || word, root, origin, partOfSpeech: type || "Arabic lexical entry", pattern, definition: arabicDefinition, source: "Arramooz Alwaseet", sourceUrl: "https://github.com/linuxscout/arramooz" });
+    }
+  }
+  // Bring in a small number of related entries from the same root. This lets
+  // the sense selector distinguish a participle from its verb or verbal noun.
+  if (matchedRoots.size) {
+    for (const entries of shards) {
+      for (const item of entries) {
+        const root = item[1], arabicDefinition = item[5];
+        if (!root || !arabicDefinition || !matchedRoots.has(normaliseArramoozKey(root))) continue;
+        const key = normaliseArramoozKey(item[0]);
+        if (matches.some(match => normaliseArramoozKey(match.headword) === key)) continue;
+        matches.push({ headword: item[6] || item[0], root, origin: item[2] || "", partOfSpeech: item[3] || "Related form", pattern: item[4] || "", definition: arabicDefinition, source: "Arramooz Alwaseet (related root family)", sourceUrl: "https://github.com/linuxscout/arramooz" });
+        if (matches.length >= 12) return matches;
+      }
+    }
+  }
+  return matches.slice(0, 12);
+}
+
 async function getArabicDictionaryEvidence(term) {
   const url = WIKTAPI_BASE + encodeURIComponent(term) + "?lang=ar";
   try {
@@ -193,8 +258,11 @@ async function analyseMeaning(body, env) {
     Array.isArray(morphology.lemmas) ? morphology.lemmas : [],
     local ? [local.word] : []
   ));
-  const retrieved = await Promise.all(lemmaCandidates.map(getArabicDictionaryEvidence));
-  const evidence = retrieved.flat().slice(0, 18);
+  const [retrieved, arramoozEvidence] = await Promise.all([
+    Promise.all(lemmaCandidates.map(getArabicDictionaryEvidence)),
+    getArramoozDictionaryEvidence(lemmaCandidates)
+  ]);
+  const evidence = retrieved.flat().concat(arramoozEvidence).slice(0, 30);
 
   for (const item of localEntries.slice().reverse()) {
     evidence.unshift({
@@ -243,7 +311,10 @@ async function analyseMeaning(body, env) {
       headword: item.headword,
       partOfSpeech: item.partOfSpeech,
       definition: item.definition,
-      examples: item.examples
+      examples: item.examples,
+      root: item.root || "",
+      relatedLemma: item.origin || "",
+      pattern: item.pattern || ""
     }))
   });
   const decision = await askModel(env, senseSystem, senseUser, 420);
@@ -294,7 +365,7 @@ async function analyseMeaning(body, env) {
     })),
     sources,
     model: "Qwen 3.8 27B",
-    dictionary: "WiktAPI / Wiktionary plus the local glossary when available"
+    dictionary: "Wiktionary, Arramooz Alwaseet and the local glossary when available"
   };
 }
 
