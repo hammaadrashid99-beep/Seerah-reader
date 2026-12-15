@@ -697,29 +697,46 @@
   }
 
     async function renderDictionary() {
-    const entries = await loadVocab(), query = ($('#dictSearch').value || '').trim().toLowerCase();
-    const filtered = entries.filter(entry => `${entry.word} ${entry.translation} ${entry.root}`.toLowerCase().includes(query));
-    $('#dictStats').textContent = `${entries.length} saved words · ${filtered.length} shown`;
-    $('#dictRows').replaceChildren(); $('#dictEmpty').style.display = filtered.length ? 'none' : 'block';
+    const entries = await loadVocab();
+    const query = ($('#dictSearch').value || '').trim().toLowerCase();
+    const filtered = entries.filter(entry =>
+      (entry.word + ' ' + entry.translation + ' ' + entry.root).toLowerCase().includes(query));
+    const cachedLookups = (await dbRequest(LOOKUP_CACHE, 'readonly', 'getAll')) || [];
+    const cachedCount = cachedLookups.filter(item => !item.notFound && item.definitions && item.definitions.length).length;
+    $('#dictStats').textContent = entries.length + ' saved words · ' + filtered.length +
+      ' shown · ' + cachedCount + ' offline lookups stored on this device';
+    $('#exportLookups').disabled = cachedCount === 0;
+    $('#dictRows').replaceChildren();
+    $('#dictEmpty').style.display = filtered.length ? 'none' : 'block';
     for (const entry of filtered) {
       const row = document.createElement('tr');
       const cells = [entry.word, entry.translation, entry.root || '—', entry.source || 'Personal'];
       cells.forEach((value, index) => {
-        const cell = document.createElement('td'); cell.textContent = value;
+        const cell = document.createElement('td');
+        cell.textContent = value;
         if (index === 0) { cell.className = 'arabic-cell'; cell.dir = 'rtl'; }
         if (index === 2) cell.className = 'root-cell';
         row.append(cell);
       });
       const actions = document.createElement('td');
-      const edit = document.createElement('button'); edit.className = 'row-action'; edit.textContent = 'Edit'; edit.addEventListener('click', () => openWordDialog(entry));
-      const remove = document.createElement('button'); remove.className = 'row-action'; remove.textContent = ' ×'; remove.addEventListener('click', async () => {
-        if (await confirmAction('Remove word?', `Remove ${entry.word} from your vocabulary?`)) { await removeVocab(entry.key); renderDictionary(); }
+      const edit = document.createElement('button');
+      edit.className = 'row-action'; edit.textContent = 'Edit';
+      edit.addEventListener('click', () => openWordDialog(entry));
+      const remove = document.createElement('button');
+      remove.className = 'row-action'; remove.textContent = ' ×';
+      remove.addEventListener('click', async () => {
+        if (await confirmAction('Remove word?', 'Remove ' + entry.word + ' from your vocabulary?')) {
+          await removeVocab(entry.key);
+          renderDictionary();
+        }
       });
-      actions.append(edit, remove); row.append(actions); $('#dictRows').append(row);
+      actions.append(edit, remove);
+      row.append(actions);
+      $('#dictRows').append(row);
     }
   }
 
-  async function showVocabTab(name) {
+  function showVocabTab(name) {
     const names = ['words', 'roots', 'verbs'];
     if (!names.includes(name)) return;
     await loadVocab();
@@ -900,6 +917,18 @@
     } catch (error) { console.error(error); notify(error.message || 'Could not import this file.'); }
   }
 
+  async function exportLookupCache() {
+    const cached = (await dbRequest(LOOKUP_CACHE, 'readonly', 'getAll')) || [];
+    const entries = cached.filter(item => !item.notFound && item.definitions && item.definitions.length);
+    downloadJson({
+      schema: 'sirareader-offline-lookups',
+      version: 1,
+      note: 'Machine-extracted Wiktionary definitions; check meanings in context.',
+      entries
+    }, 'sirareader-offline-lookups.json');
+    notify('Exported ' + entries.length + ' cached dictionary lookups.');
+  }
+
   async function exportVocab() {
     const entries = await loadVocab();
     downloadJson({ schema: 'sirareader-vocab', version: 1, entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })) }, 'sirareader-vocabulary.json');
@@ -949,6 +978,7 @@
       button.addEventListener('click', () => showVocabTab(button.dataset.vocabTab)));
     $('#addWordBtn').addEventListener('click', () => openWordDialog());
     $('#exportVocab').addEventListener('click', exportVocab);
+    $('#exportLookups').addEventListener('click', exportLookupCache);
     $('#importVocab').addEventListener('change', event => { importVocabFile(event.target.files[0]); event.target.value = ''; });
     $('#importLegacy').addEventListener('change', event => { importVocabFile(event.target.files[0], true); event.target.value = ''; });
     document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
