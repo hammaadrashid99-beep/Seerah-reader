@@ -107,3 +107,12 @@ When a selected OCR word has no local glossary match, SiraReader can query the E
 Only the selected word string is sent to Wiktionary; the PDF, page image, and surrounding text are not sent. The feature requires an internet connection. Wiktionary is community-edited, can contain dialect or multiple senses, and does not guarantee that every OCR token has an entry. Check the definition against the sentence and a root-based reference.
 
 Wiktionary definition text is available under Creative Commons Attribution-ShareAlike terms (CC BY-SA 4.0 for current contributions; older material may have earlier compatible terms). Each displayed result links to its Wiktionary source page. See [Wiktionary's reuse terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and [the CC BY-SA 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/).
+
+
+## Translation-first lookup and local storage
+
+Word lookup prioritises the imported personal/local vocabulary. If no local match exists, the Wiktionary fallback separates lexical English glosses from purely grammatical descriptions such as “plural of …”, “verbal noun of …”, or “past tense of …”. The first direct gloss is the main displayed meaning; other meanings and form notes are placed in collapsed sections.
+
+Successful Wiktionary lookups are cached in IndexedDB on the current browser with no automatic expiry. They remain available offline on that browser until site data is cleared. The Vocabulary page reports the number of offline cached lookups and can export them as a JSON backup. The separately saved personal vocabulary remains editable and exportable as before.
+
+**Quality limitation:** Wiktionary is machine-extracted/community-edited and may contain wrong senses, archaic meanings, homonyms or incomplete coverage. SiraReader now refuses to display a morphology-only result as if it were a translation, but no automatic dictionary can guarantee the correct contextual meaning for every word. Prefer a checked entry in your imported glossary; verify ambiguous words against the sentence and a trusted lexicon.
