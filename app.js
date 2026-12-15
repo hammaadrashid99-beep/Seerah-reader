@@ -1,15 +1,16 @@
-/* SiraReader — independent Arabic PDF reader and personal vocabulary bank.
+/* Nass — independent Arabic PDF reader and personal vocabulary bank.
  * PDF.js and Tesseract.js are loaded on demand from their published CDN builds.
  */
 (() => {
   'use strict';
 
   const DB_NAME = 'siraReaderLocal';
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   const BOOKS = 'books';
   const VOCAB = 'vocab';
   const LOOKUP_CACHE = 'lookupCache';
   const CONTEXT_MEANINGS = 'contextMeanings';
+  const CONTEXT_AI_CACHE = 'contextAiCache';
   const PDFJS_VERSION = '3.11.174';
   const TESSERACT_VERSION = '5.1.1';
   const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
@@ -46,10 +47,11 @@
         if (!db.objectStoreNames.contains(VOCAB)) db.createObjectStore(VOCAB, { keyPath: 'key' });
         if (!db.objectStoreNames.contains(LOOKUP_CACHE)) db.createObjectStore(LOOKUP_CACHE, { keyPath: 'key' });
         if (!db.objectStoreNames.contains(CONTEXT_MEANINGS)) db.createObjectStore(CONTEXT_MEANINGS, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(CONTEXT_AI_CACHE)) db.createObjectStore(CONTEXT_AI_CACHE, { keyPath: 'key' });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
-      request.onblocked = () => reject(new Error('Close another SiraReader tab to finish opening local storage.'));
+      request.onblocked = () => reject(new Error('Close another Nass tab to finish opening local storage.'));
     });
     return state.dbPromise;
   }
@@ -358,7 +360,7 @@
         const key = vocabKey(word);
         if (!key || !translation) { skipped++; continue; }
         const existingEntry = existingByKey.get(key);
-        if (seen.has(key) && existingEntry?.source !== 'Starter Seerah glossary') { skipped++; continue; }
+        if (seen.has(key) && !['Starter Arabic glossary', 'Starter Seerah glossary'].includes(existingEntry?.source)) { skipped++; continue; }
         seen.add(key);
         store.put({ key, word, translation, root: String(item.root || item.r || '').trim(),
           type: String(item.type || item.t || '').trim(), note: String(item.note || item.n || '').trim(),
@@ -635,14 +637,15 @@
       card.append(details);
     }
     card.append(makeElement('p', 'lookup-context-warning', 'Extracted from OCR. Check the Arabic text against the page.'));
-    const copy = makeElement('button', 'button outline context-copy-button', 'Copy word + context');
+    const copy = makeElement('button', 'button outline context-copy-button', 'Copy this line');
     copy.addEventListener('click', async () => {
-      const text = (panel.querySelector('.lookup-word')?.textContent || '') + '\n' + context.excerpt;
       try {
+        const text = String(context.line || '').trim();
+        if (!text) throw new Error('There is no recognised line to copy.');
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser.');
         await navigator.clipboard.writeText(text);
-        notify('Word and page context copied.');
-      } catch (error) { notify(error.message || 'Could not copy the context.'); }
+        notify('Selected line copied.');
+      } catch (error) { notify(error.message || 'Could not copy the line.'); }
     });
     card.append(copy);
     panel.append(card);
@@ -762,6 +765,112 @@
     return item;
   }
 
+  function getNassAiEndpoint() {
+    return String(window.NASS_CONFIG?.aiEndpoint || '').trim().replace(/\/+$/, '');
+  }
+
+  function makeContextAiCacheKey(rawWord, context) {
+    return 'nass-context-ai:' + vocabKey(rawWord) + ':' + normaliseContext(context?.excerpt || '').slice(0, 420);
+  }
+
+  async function analyseWordInContext(rawWord, context, localEntry) {
+    const key = makeContextAiCacheKey(rawWord, context);
+    const cached = await dbRequest(CONTEXT_AI_CACHE, 'readonly', 'get', key);
+    if (cached?.result && cached.result.status === 'ok') return { ...cached.result, cached: true };
+    const endpoint = getNassAiEndpoint();
+    if (!endpoint) return null;
+    const response = await fetch(endpoint + '/meaning', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        word: rawWord,
+        line: String(context?.line || ''),
+        context: String(context?.excerpt || ''),
+        bookTitle: String(context?.bookTitle || state.activeBook?.title || ''),
+        page: Number(context?.page || state.page) || 1,
+        localEntry: localEntry ? {
+          word: localEntry.word,
+          translation: localEntry.translation,
+          root: localEntry.root || '',
+          type: localEntry.type || '',
+          note: localEntry.note || ''
+        } : null
+      })
+    });
+    let result;
+    try { result = await response.json(); }
+    catch (_) { throw new Error('The context service returned an unreadable response.'); }
+    if (!response.ok) throw new Error(result.error || 'Context analysis is temporarily unavailable.');
+    if (result.status === 'ok') {
+      await dbRequest(CONTEXT_AI_CACHE, 'readwrite', 'put', { key, result, cachedAt: Date.now() });
+    }
+    return result;
+  }
+
+  function appendContextAiResult(panel, rawWord, context, result, node, localEntry) {
+    panel.append(makeElement('div', 'lookup-section-kicker', 'MEANING IN THIS SENTENCE'));
+    panel.append(makeElement('div', 'lookup-meaning lookup-meaning-primary ai-context-meaning',
+      result.meaning || 'No contextual meaning was returned.'));
+    if (result.explanation) panel.append(makeElement('p', 'ai-context-explanation', result.explanation));
+
+    const analysisBits = [];
+    if (result.lemma) analysisBits.push(makeElement('span', 'ai-analysis-chip', 'Lemma: ' + result.lemma));
+    if (result.root) analysisBits.push(makeElement('span', 'ai-analysis-chip', 'Root: ' + result.root));
+    if (result.partOfSpeech) analysisBits.push(makeElement('span', 'ai-analysis-chip', result.partOfSpeech));
+    if (analysisBits.length) {
+      const chips = makeElement('div', 'ai-analysis-chips');
+      analysisBits.forEach(bit => chips.append(bit));
+      panel.append(chips);
+    }
+    panel.append(makeElement('p', 'lookup-source-line',
+      'AI-assisted sense selection · ' + (result.model || 'context model') +
+      (result.cached ? ' · saved on this device' : '') +
+      (result.certainty ? ' · ' + result.certainty + ' certainty' : '')));
+
+    if (Array.isArray(result.dictionaryEvidence) && result.dictionaryEvidence.length) {
+      const evidenceNodes = result.dictionaryEvidence.slice(0, 8).map(item => {
+        const wrap = makeElement('article', 'ai-evidence-item');
+        wrap.append(makeElement('b', '', (item.source || 'Dictionary') + (item.partOfSpeech ? ' · ' + item.partOfSpeech : '')));
+        wrap.append(makeElement('p', '', item.definition || ''));
+        return wrap;
+      });
+      appendDisclosure(panel, 'Dictionary evidence (' + evidenceNodes.length + ')', evidenceNodes);
+    }
+    if (Array.isArray(result.alternatives) && result.alternatives.length) {
+      const alternatives = result.alternatives.slice(0, 4).map(item =>
+        makeElement('p', 'lookup-note', (item.meaning || '') + (item.whyNot ? ' — ' + item.whyNot : '')));
+      appendDisclosure(panel, 'Other possible senses', alternatives);
+    }
+    const sources = Array.isArray(result.sources) ? result.sources : [];
+    for (const item of sources.slice(0, 3)) {
+      if (!item.url) continue;
+      const link = makeElement('a', 'dictionary-source-link', item.label || item.title || 'Dictionary source');
+      link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      panel.append(link);
+    }
+    panel.append(makeElement('p', 'ai-context-disclaimer',
+      'The model ranks retrieved dictionary evidence; it can still be wrong. Check the definition against the page.'));
+    const save = makeElement('button', 'button primary morphology-action', 'Save this contextual meaning');
+    save.addEventListener('click', async () => {
+      try {
+        await saveContextMeaning(rawWord, result.meaning, context,
+          'Nass context model · ' + (result.model || 'AI') + ' · ' + (sources[0]?.label || 'dictionary evidence'));
+        notify('Contextual meaning saved on this device.');
+        if (node?.isConnected) await lookupWord(rawWord, node, context);
+      } catch (error) { notify(error.message || 'Could not save the meaning.'); }
+    });
+    panel.append(save);
+
+    if (localEntry) {
+      const general = makeElement('div', 'secondary-gloss');
+      general.append(makeElement('span', 'external-pos', 'Your general glossary'));
+      general.append(makeElement('p', 'external-gloss', localEntry.translation));
+      if (localEntry.note) general.append(makeElement('p', 'lookup-note', localEntry.note));
+      appendDisclosure(panel, 'General dictionary entry', [general]);
+    }
+    appendContextMeaningEditor(panel, rawWord, context, node);
+  }
+
   async function lookupWord(rawWord, node, context = null) {
     context = context || node?._ocrContext || null;
     document.querySelectorAll('.ocr-word.selected').forEach(item => item.classList.remove('selected'));
@@ -775,6 +884,33 @@
     const contextMatch = await appendSavedContextMeanings(panel, rawWord, context, node);
     if (!node.isConnected || !node.classList.contains('selected')) return;
     const attached = findAttachedPronoun(rawWord, entries);
+
+    if (context?.excerpt && !contextMatch) {
+      const endpointConfigured = Boolean(getNassAiEndpoint());
+      if (endpointConfigured) {
+        const analysing = makeElement('p', 'lookup-state lookup-loading', 'Analysing the word form and checking dictionary senses against this passage…');
+        panel.append(analysing);
+        try {
+          const analysis = await analyseWordInContext(rawWord, context, found);
+          if (!node.isConnected || !node.classList.contains('selected')) return;
+          analysing.remove();
+          if (analysis?.status === 'ok' && analysis.meaning) {
+            appendContextAiResult(panel, rawWord, context, analysis, node, found);
+            return;
+          }
+          panel.append(makeElement('p', 'lookup-state ai-no-evidence',
+            'The context model could not find enough dictionary evidence for a reliable meaning. Showing the ordinary dictionary entry below instead.'));
+        } catch (error) {
+          if (!node.isConnected || !node.classList.contains('selected')) return;
+          analysing.remove();
+          panel.append(makeElement('p', 'lookup-state ai-engine-error',
+            'Context analysis is unavailable: ' + (error.message || 'service error') + '. Falling back to dictionary lookup.'));
+        }
+      } else if (!window.NASS_CONFIG) {
+        panel.append(makeElement('p', 'lookup-state ai-engine-unconfigured',
+          'Context AI is not connected yet. The reader is showing its dictionary fallback; the model service must be deployed before contextual analysis can run.'));
+      }
+    }
 
     if (found) {
       panel.append(makeElement('div', 'lookup-section-kicker', contextMatch ? 'GENERAL DICTIONARY MEANING' : 'MEANING'));
@@ -1178,7 +1314,7 @@
       version: 1,
       note: 'Machine-extracted Wiktionary definitions; check meanings in context.',
       entries
-    }, 'sirareader-offline-lookups.json');
+    }, 'nass-offline-lookups.json');
     notify('Exported ' + entries.length + ' cached dictionary lookups.');
   }
 
@@ -1186,11 +1322,11 @@
     const entries = await loadVocab();
     const contextualMeanings = (await dbRequest(CONTEXT_MEANINGS, 'readonly', 'getAll')) || [];
     downloadJson({
-      schema: 'sirareader-vocab', version: 2,
+      schema: 'nass-vocab', version: 2,
       entries: entries.map(({ word, translation, root, type, note, source }) => ({ word, translation, root, type, note, source })),
       contextualMeanings: contextualMeanings.map(({ word, translation, context, line, bookTitle, page, source, updatedAt }) =>
         ({ word, translation, context, line, bookTitle, page, source, updatedAt }))
-    }, 'sirareader-vocabulary.json');
+    }, 'nass-vocabulary.json');
     notify('Exported ' + entries.length + ' words and ' + contextualMeanings.length + ' contextual examples.');
   }
 
