@@ -209,3 +209,21 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .secondary-gloss{padding:9px 0;border-bottom:1px solid #edf0ec}
 .lookup-loading{background:#f4f7f3;border-radius:8px;padding:10px}
 .compact-morphology{margin-top:0}
+
+
+/* Context-aware lookup: OCR extracts nearby lines; user-verified senses are stored per passage. */
+.lookup-context-card{margin:13px 0 16px;padding:12px;border:1px solid #e1e9df;border-radius:10px;background:#f7faf6}
+.lookup-context-heading{font-size:9px;letter-spacing:.12em;font-weight:800;color:#738176;margin-bottom:8px}
+.lookup-context-line{font:500 15px/1.9 var(--ar);color:#294638;text-align:right;margin:0;direction:rtl;white-space:pre-wrap}
+.lookup-context-details{border-top:1px solid #e7ede5;margin-top:8px;padding-top:7px}
+.lookup-context-details>summary{font-size:10px;color:#4c6a57;font-weight:700;cursor:pointer}
+.lookup-context-excerpt{font:400 14px/2 var(--ar);text-align:right;direction:rtl;color:#4f6257;white-space:pre-wrap;margin:8px 0 0}
+.lookup-context-warning{font-size:9px;color:#89958c;line-height:1.45;margin:8px 0 0}
+.context-copy-button,.context-use-button,.context-save-button{font-size:10px;margin-top:8px;width:100%}
+.lookup-context-editor{border-top:1px solid #e9eee8;margin-top:13px;padding-top:10px}
+.lookup-context-editor>summary{font-size:11px;color:#486454;font-weight:700;cursor:pointer}
+.lookup-context-editor-body{padding-top:9px}
+.context-meaning-input{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;background:#fbfcfa;color:var(--ink)}
+.context-history-item{padding:9px 0;border-bottom:1px solid #edf0ec}
+.context-history-meaning{font:600 13px/1.5 Lora,Georgia,serif;color:#284b39}
+.context-history-excerpt{font:400 13px/1.9 var(--ar);direction:rtl;text-align:right;color:#52675a;white-space:pre-wrap;margin:6px 0}
