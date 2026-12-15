@@ -88,10 +88,10 @@ async function getCachedArramoozShard(index) {
 
 function normaliseArramoozKey(value) {
   return String(value || "").normalize("NFC")
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
-    .replace(/[\\u0622\\u0623\\u0625\\u0671]/g, "ا")
-    .replace(/\\u0649/g, "ي")
-    .replace(/\\s+/g, "").trim();
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "ا")
+    .replace(/\u0649/g, "ي")
+    .replace(/\s+/g, "").trim();
 }
 
 async function getArramoozDictionaryEvidence(terms) {
