@@ -1,5 +1,5 @@
 {
-  "schema": "sirareader-starter-vocab",
+  "schema": "nass-starter-vocab",
   "version": 2,
   "entries": [
     {
@@ -8,7 +8,7 @@
       "root": "أ ل ه",
       "type": "Proper noun",
       "note": "The proper name of God.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرَّسُولُ",
@@ -16,7 +16,7 @@
       "root": "ر س ل",
       "type": "Noun",
       "note": "In this context, commonly referring to the Messenger of Allah ﷺ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "النَّبِيُّ",
@@ -24,7 +24,7 @@
       "root": "ن ب أ",
       "type": "Noun",
       "note": "A prophet; in Seerah context, the Prophet Muhammad ﷺ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الإِسْلَامُ",
@@ -32,7 +32,7 @@
       "root": "س ل م",
       "type": "Noun",
       "note": "The religion of Islam.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الإِيمَانُ",
@@ -40,7 +40,7 @@
       "root": "أ م ن",
       "type": "Noun",
       "note": "Faith or belief.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الوَحْيُ",
@@ -48,7 +48,7 @@
       "root": "و ح ي",
       "type": "Noun",
       "note": "Divine revelation.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "القُرْآنُ",
@@ -56,7 +56,7 @@
       "root": "ق ر أ",
       "type": "Proper noun",
       "note": "The revealed scripture of Islam.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "السِّيرَةُ",
@@ -64,7 +64,7 @@
       "root": "س ي ر",
       "type": "Noun",
       "note": "In this project, the prophetic biography.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الهِجْرَةُ",
@@ -72,7 +72,7 @@
       "root": "ه ج ر",
       "type": "Noun",
       "note": "Especially the migration from Makkah to Madinah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الدَّعْوَةُ",
@@ -80,7 +80,7 @@
       "root": "د ع و",
       "type": "Noun",
       "note": "Calling people to Islam.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّحَابَةُ",
@@ -88,7 +88,7 @@
       "root": "ص ح ب",
       "type": "Noun",
       "note": "The companions of the Prophet ﷺ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّحَابِيُّ",
@@ -96,7 +96,7 @@
       "root": "ص ح ب",
       "type": "Noun",
       "note": "A companion of the Prophet ﷺ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُهَاجِرُونَ",
@@ -104,7 +104,7 @@
       "root": "ه ج ر",
       "type": "Noun",
       "note": "Those who migrated, especially from Makkah to Madinah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَنْصَارُ",
@@ -112,7 +112,7 @@
       "root": "ن ص ر",
       "type": "Proper noun",
       "note": "The Muslims of Madinah who supported the emigrants.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المَسْجِدُ",
@@ -120,7 +120,7 @@
       "root": "س ج د",
       "type": "Noun",
       "note": "A place of prayer.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّلَاةُ",
@@ -128,7 +128,7 @@
       "root": "ص ل و",
       "type": "Noun",
       "note": "The prescribed Muslim prayer.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الزَّكَاةُ",
@@ -136,7 +136,7 @@
       "root": "ز ك و",
       "type": "Noun",
       "note": "Obligatory almsgiving.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّوْمُ",
@@ -144,7 +144,7 @@
       "root": "ص و م",
       "type": "Noun",
       "note": "Fasting, especially in Ramadan.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الحَجُّ",
@@ -152,7 +152,7 @@
       "root": "ح ج ج",
       "type": "Noun",
       "note": "The pilgrimage to Makkah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الجَاهِلِيَّةُ",
@@ -160,7 +160,7 @@
       "root": "ج ه ل",
       "type": "Noun",
       "note": "A term for the period before Islam.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مَكَّةُ",
@@ -168,7 +168,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The city in which the Prophet ﷺ was born.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المَدِينَةُ",
@@ -176,7 +176,7 @@
       "root": "م د ن",
       "type": "Proper noun",
       "note": "The city to which the Prophet ﷺ migrated.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "يَثْرِبُ",
@@ -184,7 +184,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The name used for Madinah before the Hijrah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الطَّائِفُ",
@@ -192,7 +192,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "A city near Makkah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الحَبَشَةُ",
@@ -200,7 +200,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The destination of the early Muslim migration.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "قُرَيْشٌ",
@@ -208,7 +208,7 @@
       "root": "ق ر ش",
       "type": "Proper noun",
       "note": "The tribe of the Prophet ﷺ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "بَدْرٌ",
@@ -216,7 +216,7 @@
       "root": "ب د ر",
       "type": "Proper noun",
       "note": "The location of the Battle of Badr.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أُحُدٌ",
@@ -224,7 +224,7 @@
       "root": "أ ح د",
       "type": "Proper noun",
       "note": "The mountain near Madinah associated with the Battle of Uhud.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الخَنْدَقُ",
@@ -232,7 +232,7 @@
       "root": "",
       "type": "Noun",
       "note": "Associated with the Battle of the Trench (al-Khandaq).",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "حُنَيْنٌ",
@@ -240,7 +240,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The location of the Battle of Hunayn.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "تَبُوكُ",
@@ -248,7 +248,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The location associated with the Expedition of Tabuk.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "خَيْبَرُ",
@@ -256,7 +256,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "An oasis and settlement north of Madinah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "جِبْرِيلُ",
@@ -264,7 +264,7 @@
       "root": "",
       "type": "Proper noun",
       "note": "The angel who conveyed revelation to the prophets.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المَلَائِكَةُ",
@@ -272,7 +272,7 @@
       "root": "م ل ك",
       "type": "Noun",
       "note": "Plural of مَلَكٌ.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الوَفْدُ",
@@ -280,7 +280,7 @@
       "root": "و ف د",
       "type": "Noun",
       "note": "A group sent or arriving to meet a leader.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "القَافِلَةُ",
@@ -288,7 +288,7 @@
       "root": "ق ف ل",
       "type": "Noun",
       "note": "A travelling group, often carrying trade goods.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرِّحْلَةُ",
@@ -296,7 +296,7 @@
       "root": "ر ح ل",
       "type": "Noun",
       "note": "A journey or voyage.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الجَيْشُ",
@@ -304,7 +304,7 @@
       "root": "ج ي ش",
       "type": "Noun",
       "note": "An organised military force.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرَّايَةُ",
@@ -312,7 +312,7 @@
       "root": "",
       "type": "Noun",
       "note": "A flag carried as a sign of a group or army.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "السَّيْفُ",
@@ -320,7 +320,7 @@
       "root": "س ي ف",
       "type": "Noun",
       "note": "A bladed weapon.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرُّمْحُ",
@@ -328,7 +328,7 @@
       "root": "ر م ح",
       "type": "Noun",
       "note": "A long-shafted weapon.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الدِّرْعُ",
@@ -336,7 +336,7 @@
       "root": "د ر ع",
       "type": "Noun",
       "note": "Protective equipment worn in battle.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "النَّاقَةُ",
@@ -344,7 +344,7 @@
       "root": "ن و ق",
       "type": "Noun",
       "note": "A female camel.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَسِيرُ",
@@ -352,7 +352,7 @@
       "root": "أ س ر",
       "type": "Noun",
       "note": "A person captured and held.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الغَنِيمَةُ",
@@ -360,7 +360,7 @@
       "root": "غ ن م",
       "type": "Noun",
       "note": "Property taken during a battle, discussed under Islamic rulings.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "النَّصْرُ",
@@ -368,7 +368,7 @@
       "root": "ن ص ر",
       "type": "Noun",
       "note": "Victory or divine assistance.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّبْرُ",
@@ -376,7 +376,7 @@
       "root": "ص ب ر",
       "type": "Noun",
       "note": "Remaining firm through difficulty.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرَّحْمَةُ",
@@ -384,7 +384,7 @@
       "root": "ر ح م",
       "type": "Noun",
       "note": "Compassion and mercy.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "العَدْلُ",
@@ -392,7 +392,7 @@
       "root": "ع د ل",
       "type": "Noun",
       "note": "Fairness and giving each their due.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَخْلَاقُ",
@@ -400,7 +400,7 @@
       "root": "خ ل ق",
       "type": "Noun",
       "note": "Moral character and conduct.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصِّدْقُ",
@@ -408,7 +408,7 @@
       "root": "ص د ق",
       "type": "Noun",
       "note": "Being truthful.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَمَانَةُ",
@@ -416,7 +416,7 @@
       "root": "أ م ن",
       "type": "Noun",
       "note": "Reliability and faithfully fulfilling a trust.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الظُّلْمُ",
@@ -424,7 +424,7 @@
       "root": "ظ ل م",
       "type": "Noun",
       "note": "Acting unjustly or placing something where it does not belong.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "اليَتِيمُ",
@@ -432,7 +432,7 @@
       "root": "ي ت م",
       "type": "Noun",
       "note": "A child who has lost their father before maturity (classical legal usage).",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الوَالِدُ",
@@ -440,7 +440,7 @@
       "root": "و ل د",
       "type": "Noun",
       "note": "A parent, often the father in this form.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الوَالِدَةُ",
@@ -448,7 +448,7 @@
       "root": "و ل د",
       "type": "Noun",
       "note": "A mother.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الجَدُّ",
@@ -456,7 +456,7 @@
       "root": "ج د د",
       "type": "Noun",
       "note": "A grandfather.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "العَمُّ",
@@ -464,7 +464,7 @@
       "root": "ع م م",
       "type": "Noun",
       "note": "Father's brother.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الخَالُ",
@@ -472,7 +472,7 @@
       "root": "خ و ل",
       "type": "Noun",
       "note": "Mother's brother.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "القَرَابَةُ",
@@ -480,7 +480,7 @@
       "root": "ق ر ب",
       "type": "Noun",
       "note": "A family or blood relationship.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "العَشِيرَةُ",
@@ -488,7 +488,7 @@
       "root": "ع ش ر",
       "type": "Noun",
       "note": "A person's wider family or clan.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المَوْلِدُ",
@@ -496,7 +496,7 @@
       "root": "و ل د",
       "type": "Noun",
       "note": "Birth or the place/time of birth.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "البِعْثَةُ",
@@ -504,7 +504,7 @@
       "root": "ب ع ث",
       "type": "Noun",
       "note": "In Seerah context, the beginning of the Prophet's mission.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُعْجِزَةُ",
@@ -512,7 +512,7 @@
       "root": "ع ج ز",
       "type": "Noun",
       "note": "An extraordinary sign given by Allah to a prophet.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الكَرَامَةُ",
@@ -520,7 +520,7 @@
       "root": "ك ر م",
       "type": "Noun",
       "note": "Honour or nobility.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُعَاهَدَةُ",
@@ -528,7 +528,7 @@
       "root": "ع ه د",
       "type": "Noun",
       "note": "A formal agreement between parties.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُصَالَحَةُ",
@@ -536,7 +536,7 @@
       "root": "ص ل ح",
       "type": "Noun",
       "note": "Coming to a peaceful settlement.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "رَبِّ",
@@ -544,7 +544,7 @@
       "root": "ر ب ب",
       "type": "Noun",
       "note": "In رَبِّ الْعَالَمِينَ: Lord of all the worlds.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "العَالَمِينَ",
@@ -552,7 +552,7 @@
       "root": "ع ل م",
       "type": "Noun",
       "note": "In the opening praise: 'Lord of all worlds'.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "سَيِّدِ",
@@ -560,7 +560,7 @@
       "root": "س و د",
       "type": "Noun",
       "note": "In سيد المرسلين: the master or foremost of the messengers.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُرْسَلِينَ",
@@ -568,7 +568,7 @@
       "root": "ر س ل",
       "type": "Noun",
       "note": "Plural of مُرْسَل; here referring to the messengers.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "السَّلَامُ",
@@ -576,7 +576,7 @@
       "root": "س ل م",
       "type": "Noun",
       "note": "Part of the opening formula الصلاة والسلام.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أَصْحَابِهِ",
@@ -584,7 +584,7 @@
       "root": "ص ح ب",
       "type": "Noun",
       "note": "أصحاب with the attached pronoun ـه ('his').",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الطَّيِّبِينَ",
@@ -592,7 +592,7 @@
       "root": "ط ي ب",
       "type": "Adjective",
       "note": "A plural masculine form describing the Companions.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أَجْمَعِينَ",
@@ -600,7 +600,7 @@
       "root": "ج م ع",
       "type": "Adjective",
       "note": "Used for emphasis after a plural group: all of them.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "بَعْدُ",
@@ -608,7 +608,7 @@
       "root": "ب ع د",
       "type": "Adverb / phrase",
       "note": "In a book's opening formula, وبعد signals 'to proceed'.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "طَلَبَ",
@@ -616,7 +616,7 @@
       "root": "ط ل ب",
       "type": "Verb",
       "note": "In فقد طلب مني: 'he asked me'.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الإِخْوَةِ",
@@ -624,7 +624,7 @@
       "root": "أ خ و",
       "type": "Noun",
       "note": "Often used for fellow Muslims or colleagues, not only biological brothers.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الكِرَامِ",
@@ -632,7 +632,7 @@
       "root": "ك ر م",
       "type": "Adjective / noun",
       "note": "A respectful description of the brothers.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "تَأْلِيفِ",
@@ -640,7 +640,7 @@
       "root": "أ ل ف",
       "type": "Verbal noun",
       "note": "Maṣdar of ألّف. In تأليف كتاب it means composing or compiling a book; the person who authors it is مُؤَلِّف.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "كِتَابٍ",
@@ -648,7 +648,7 @@
       "root": "ك ت ب",
       "type": "Noun",
       "note": "In تأليف كتاب: the book being composed.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مُخْتَصَرٍ",
@@ -656,7 +656,7 @@
       "root": "خ ص ر",
       "type": "Noun / adjective",
       "note": "Here it describes a concise book; as a noun it can mean an abridgement.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "جَامِعٍ",
@@ -664,7 +664,7 @@
       "root": "ج م ع",
       "type": "Adjective",
       "note": "Describes a work that brings together the main material.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "عَامَّةِ",
@@ -672,7 +672,7 @@
       "root": "ع م م",
       "type": "Noun",
       "note": "In لعامة الناس: for ordinary people or the general public.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "النَّاسِ",
@@ -680,7 +680,7 @@
       "root": "أ ن س",
       "type": "Noun",
       "note": "A general word for people.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "اعْتَذَرْتُ",
@@ -688,7 +688,7 @@
       "root": "ع ذ ر",
       "type": "Verb",
       "note": "First-person past form; in this passage the writer says he initially declined the request.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "بِدَايَةِ",
@@ -696,7 +696,7 @@
       "root": "ب د أ",
       "type": "Noun",
       "note": "In في بداية الأمر: at the beginning of the matter.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَمْرِ",
@@ -704,7 +704,7 @@
       "root": "أ م ر",
       "type": "Noun",
       "note": "In this passage, الأمر means the matter or situation.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "انْشِغَالِي",
@@ -712,7 +712,7 @@
       "root": "ش غ ل",
       "type": "Noun",
       "note": "انشغال with the attached first-person possessive ـي.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مَشْرُوعِي",
@@ -720,7 +720,7 @@
       "root": "ش ر ع",
       "type": "Noun",
       "note": "مشروع with the attached first-person possessive ـي.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "خِدْمَةِ",
@@ -728,7 +728,7 @@
       "root": "خ د م",
       "type": "Noun",
       "note": "In خدمة السيرة: serving or working in the field of Seerah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مُتَطَلَّبَاتِهَا",
@@ -736,7 +736,7 @@
       "root": "ط ل ب",
       "type": "Noun",
       "note": "متطلبات with the attached feminine pronoun ـها ('its').",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "عَاوَدُوا",
@@ -744,7 +744,7 @@
       "root": "ع و د",
       "type": "Verb",
       "note": "In this passage, they contacted the writer again.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الاتِّصَالِ",
@@ -752,7 +752,7 @@
       "root": "و ص ل",
       "type": "Noun",
       "note": "In عاودوا الاتصال بي: they contacted me again.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مَرَّةً",
@@ -760,7 +760,7 @@
       "root": "م ر ر",
       "type": "Noun",
       "note": "In مرة أخرى: once again.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "إِلْحَاحٍ",
@@ -768,7 +768,7 @@
       "root": "ل ح ح",
       "type": "Noun",
       "note": "Repeated urging or insistence.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أَنْظُرَ",
@@ -776,7 +776,7 @@
       "root": "ن ظ ر",
       "type": "Verb",
       "note": "In سأنظر في ذلك: I will consider the matter.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أَتَصَفَّحُ",
@@ -784,7 +784,7 @@
       "root": "ص ف ح",
       "type": "Verb",
       "note": "Here, browsing through or examining books.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُخْتَصَرَاتِ",
@@ -792,7 +792,7 @@
       "root": "خ ص ر",
       "type": "Noun",
       "note": "Plural of مختصر; here, concise books on the Seerah.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُتَقَدِّمِينَ",
@@ -800,7 +800,7 @@
       "root": "ق د م",
       "type": "Noun",
       "note": "In this passage, earlier authors who wrote Seerah abridgements.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المُتَأَخِّرِينَ",
@@ -808,7 +808,7 @@
       "root": "أ خ ر",
       "type": "Noun",
       "note": "In this passage, later authors who wrote Seerah abridgements.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "وَجَدْتُ",
@@ -816,7 +816,7 @@
       "root": "و ج د",
       "type": "Verb",
       "note": "First-person past form.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "جُهُودًا",
@@ -824,7 +824,7 @@
       "root": "ج ه د",
       "type": "Noun",
       "note": "Here, the work and efforts of earlier authors.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مُبَارَكَةً",
@@ -832,7 +832,7 @@
       "root": "ب ر ك",
       "type": "Adjective",
       "note": "Describes the valuable efforts of those writers.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "سَطَّرَهَا",
@@ -840,7 +840,7 @@
       "root": "س ط ر",
       "type": "Verb",
       "note": "سطرَ with the attached object pronoun ـها ('it/them').",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الفَوَائِدِ",
@@ -848,7 +848,7 @@
       "root": "",
       "type": "Noun",
       "note": "Useful points or benefits gathered from study.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "التَّرْجِيحَاتِ",
@@ -856,7 +856,7 @@
       "root": "ر ج ح",
       "type": "Noun",
       "note": "Plural of ترجيح; weighing evidence and preferring the stronger view.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "التَّحْقِيقَاتِ",
@@ -864,7 +864,7 @@
       "root": "ح ق ق",
       "type": "Noun",
       "note": "In scholarly writing, checking and critically verifying reports or claims.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أَظُنُّ",
@@ -872,7 +872,7 @@
       "root": "ظ ن ن",
       "type": "Verb",
       "note": "First-person present form.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "كَثِيرًا",
@@ -880,7 +880,7 @@
       "root": "ك ث ر",
       "type": "Adverb / adjective",
       "note": "The amount or number is large.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "تُوجَدُ",
@@ -888,7 +888,7 @@
       "root": "و ج د",
       "type": "Verb",
       "note": "In this passage: are found / exist.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مَجْمُوعَةً",
@@ -896,7 +896,7 @@
       "root": "ج م ع",
       "type": "Adjective / passive participle",
       "note": "Describes material brought together in one place.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "انْشَرَحَ",
@@ -904,7 +904,7 @@
       "root": "ش ر ح",
       "type": "Verb",
       "note": "In انشرح صدري: I felt encouraged / my heart was at ease.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "صَدْرِي",
@@ -912,7 +912,7 @@
       "root": "ص د ر",
       "type": "Noun",
       "note": "Often used figuratively for one's inner feeling or resolve.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "كِتَابَةِ",
@@ -920,7 +920,7 @@
       "root": "ك ت ب",
       "type": "Noun",
       "note": "The act of writing or composing a text.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مَتِينٍ",
@@ -928,7 +928,7 @@
       "root": "م ت ن",
       "type": "Adjective",
       "note": "Describes a work as substantial or firmly constructed.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "يَتَعَدَّى",
@@ -936,7 +936,7 @@
       "root": "ع د و",
       "type": "Verb",
       "note": "In لا يتعدى الجزء: it does not exceed the volume/part.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الجُزْءِ",
@@ -944,7 +944,7 @@
       "root": "ج ز أ",
       "type": "Noun",
       "note": "For a book, جزء can mean a volume or part.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "شَرْطِي",
@@ -952,7 +952,7 @@
       "root": "ش ر ط",
       "type": "Noun",
       "note": "شرط with the first-person possessive ـي.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرَّاجِحَ",
@@ -960,7 +960,7 @@
       "root": "ر ج ح",
       "type": "Adjective / noun",
       "note": "A view judged stronger after weighing evidence.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الحَدَثِ",
@@ -968,7 +968,7 @@
       "root": "ح د ث",
       "type": "Noun",
       "note": "Used here for a historical event.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الخِلَافَ",
@@ -976,7 +976,7 @@
       "root": "خ ل ف",
       "type": "Noun",
       "note": "A difference among scholars or historical reports.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "المَوَاضِعِ",
@@ -984,7 +984,7 @@
       "root": "و ض ع",
       "type": "Noun",
       "note": "Can refer to the specific points or passages where disagreement occurs.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "قَوِيٍّ",
@@ -992,7 +992,7 @@
       "root": "ق و ي",
       "type": "Adjective",
       "note": "Describes a strong disagreement.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الرِّوَايَاتِ",
@@ -1000,7 +1000,7 @@
       "root": "ر و ي",
       "type": "Noun",
       "note": "Accounts or reports transmitted by narrators.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "تَوَارِيخِ",
@@ -1008,7 +1008,7 @@
       "root": "أ ر خ",
       "type": "Noun",
       "note": "The dates assigned to historical events.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الأَحْدَاثِ",
@@ -1016,7 +1016,7 @@
       "root": "ح د ث",
       "type": "Noun",
       "note": "Plural of حدث.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "غَرِيبَةَ",
@@ -1024,7 +1024,7 @@
       "root": "غ ر ب",
       "type": "Adjective",
       "note": "Here, unfamiliar or uncommon words that need explanation.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "شَرْحًا",
@@ -1032,7 +1032,7 @@
       "root": "ش ر ح",
       "type": "Noun",
       "note": "An explanation of a word or passage.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "القَارِئِ",
@@ -1040,7 +1040,7 @@
       "root": "ق ر أ",
       "type": "Noun",
       "note": "The person reading the book.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "فَهْمِهَا",
@@ -1048,7 +1048,7 @@
       "root": "ف ه م",
       "type": "Noun / verb form",
       "note": "فهم with the attached feminine pronoun ـها; the referent depends on context.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "تَكْرَارِ",
@@ -1056,7 +1056,7 @@
       "root": "ك ر ر",
       "type": "Noun",
       "note": "Repeating an explanation or other material.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "سَبَقَ",
@@ -1064,7 +1064,7 @@
       "root": "س ب ق",
       "type": "Verb",
       "note": "In ما سبق شرحه: what has already been explained.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "مُرَاجَعَةِ",
@@ -1072,7 +1072,7 @@
       "root": "ر ج ع",
       "type": "Noun",
       "note": "In this passage, referring back to or consulting another page.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "الصَّفْحَةِ",
@@ -1080,7 +1080,7 @@
       "root": "ص ف ح",
       "type": "Noun",
       "note": "A page of a book.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "عُذْرِي",
@@ -1088,7 +1088,7 @@
       "root": "ع ذ ر",
       "type": "Noun",
       "note": "عذر with the first-person possessive ـي.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "أُرِيدُ",
@@ -1096,7 +1096,7 @@
       "root": "ر و د",
       "type": "Verb",
       "note": "First-person present form.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "غَيْرَ",
@@ -1104,7 +1104,7 @@
       "root": "غ ي ر",
       "type": "Noun / particle",
       "note": "In غير الصفحة: other than the page.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     },
     {
       "word": "يَحْتَاجُ",
@@ -1112,7 +1112,7 @@
       "root": "ح و ج",
       "type": "Verb",
       "note": "In this passage: the reader does not need to consult another page.",
-      "source": "Starter Seerah glossary"
+      "source": "Starter Arabic glossary"
     }
   ]
 }
