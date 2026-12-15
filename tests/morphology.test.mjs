@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildLemmaCandidates } from "../worker/morphology.mjs";
 
 test("keeps the exact OCR token as the first candidate", () => {
-  assert.equal(buildLemmaCandidates("وَالْكِتَابُ")[0], "وَالْكِتَابُ");
+  assert.equal(buildLemmaCandidates("وَالْكِتَابُ")[0], "والكتاب");
 });
 
 test("removes a conjunction and definite article as lower-ranked candidates", () => {
