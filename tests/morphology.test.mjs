@@ -38,3 +38,19 @@ test("handles the contracted li plus definite article form", () => {
   const candidates = buildLemmaCandidates("لِلْكِتَابِ");
   assert.ok(candidates.includes("كتاب"));
 });
+
+test("reduces masculine sound plural with attached prepositions to a lemma candidate", () => {
+  const candidates = buildLemmaCandidates("لِلْمُتَقَدِّمِينَ");
+  assert.ok(candidates.includes("متقدم"));
+});
+
+test("reduces feminine sound plural to its singular stem candidate", () => {
+  const candidates = buildLemmaCandidates("المؤمنات");
+  assert.ok(candidates.includes("مؤمن"));
+});
+
+test("keeps the exact inflected token before speculative singular candidates", () => {
+  const candidates = buildLemmaCandidates("المتقدمين");
+  assert.equal(candidates[0], "المتقدمين");
+  assert.ok(candidates.indexOf("متقدم") > 0);
+});
