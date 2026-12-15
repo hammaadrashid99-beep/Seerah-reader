@@ -257,7 +257,18 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (!allowedOrigin(origin, env)) return json({ error: "Origin not allowed." }, 403);
-    if (request.method === "OPTIONS") return json({}, 204, origin);
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Max-Age": "86400",
+          "Vary": "Origin"
+        }
+      });
+    }
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/health") {
@@ -272,8 +283,13 @@ export default {
     if (request.method !== "POST" || url.pathname !== "/meaning") {
       return json({ error: "Use POST /meaning or GET /health." }, 404, origin);
     }
+    if (!origin) return json({ error: "A browser origin is required for dictionary analysis." }, 403);
 
     try {
+      const clientKey = request.headers.get("CF-Connecting-IP") || "unknown-client";
+      const allowance = await env.LOOKUP_LIMITER.limit({ key: clientKey });
+      if (!allowance.success) return json({ error: "Lookup limit reached. Please try again in a minute." }, 429, origin);
+
       const body = await request.json();
       if (JSON.stringify(body).length > 9000) return json({ error: "Request is too large." }, 413, origin);
       const result = await analyseMeaning(body, env);
