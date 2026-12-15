@@ -851,7 +851,7 @@
     panel.append(makeElement('p', 'lookup-source-line',
       'AI-assisted sense selection · ' + (result.model || 'context model') +
       (result.cached ? ' · saved on this device' : '') +
-      (result.certainty ? ' · ' + result.certainty + ' certainty' : '')));
+      (result.certainty ? ' · model estimate: ' + result.certainty : '')));
 
     if (Array.isArray(result.dictionaryEvidence) && result.dictionaryEvidence.length) {
       const evidenceNodes = result.dictionaryEvidence.slice(0, 8).map(item => {
@@ -874,6 +874,11 @@
       link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       panel.append(link);
     }
+    const classicalReference = makeElement('a', 'dictionary-source-link', 'Cross-check with classical lexicons (Arabic Almanac)');
+    classicalReference.href = 'https://www.ejtaal.net/';
+    classicalReference.target = '_blank';
+    classicalReference.rel = 'noopener noreferrer';
+    panel.append(classicalReference);
     panel.append(makeElement('p', 'ai-context-disclaimer',
       'The model ranks retrieved dictionary evidence; it can still be wrong. Check the definition against the page.'));
     const save = makeElement('button', 'button primary morphology-action', 'Save this contextual meaning');
