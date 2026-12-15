@@ -124,6 +124,42 @@ function uniqueArabicTerms(values) {
   return result;
 }
 
+// Conservative, ranked clitic analysis. These are lookup candidates, not
+// asserted lemmas: the exact OCR form always stays first and no root is guessed.
+export function buildLemmaCandidates(word) {
+  const raw = String(word || "").normalize("NFC")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, "")
+    .replace(/\s+/g, "").trim();
+  const candidates = [];
+  const add = value => {
+    const term = String(value || "").trim();
+    if (term.length > 1 && !candidates.some(item => normaliseArabicTerm(item) === normaliseArabicTerm(term))) {
+      candidates.push(term);
+    }
+  };
+  const addArticle = stem => {
+    add(stem);
+    if (stem.startsWith("ال") && stem.length > 4) add(stem.slice(2));
+  };
+  addArticle(raw);
+  const proclitics = ["و", "ف", "ب", "ك", "ل"];
+  for (const prefix of proclitics) {
+    if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
+      addArticle(raw.slice(prefix.length));
+    }
+  }
+  const pronouns = ["كما", "هما", "كم", "كن", "هم", "هن", "نا", "ني", "ها", "ه", "ك", "ي"];
+  for (const candidate of candidates.slice()) {
+    for (const suffix of pronouns) {
+      if (!candidate.endsWith(suffix)) continue;
+      const stem = candidate.slice(0, -suffix.length);
+      if (stem.length >= 3) addArticle(stem);
+    }
+  }
+  return candidates.slice(0, 8);
+}
+
 async function analyseMeaning(body, env) {
   if (!env.AI) throw new Error("The AI binding is not configured for this Worker.");
   const word = String(body.word || "").normalize("NFC").trim();
@@ -171,8 +207,21 @@ async function analyseMeaning(body, env) {
     nearbyPassage: context,
     knownLocalEntry: local ? { word: local.word, root: local.root, type: local.type } : null
   });
-  const morphology = await askModel(env, morphologySystem, morphologyUser, 180);
-  const lemmaCandidates = uniqueArabicTerms([word].concat(
+  const deterministicCandidates = buildLemmaCandidates(word);
+  let morphology = { lemmas: deterministicCandidates.slice(1, 5), root: "", partOfSpeech: "" };
+  try {
+    const modelMorphology = await askModel(env, morphologySystem, morphologyUser, 180);
+    morphology = {
+      lemmas: Array.isArray(modelMorphology.lemmas) ? modelMorphology.lemmas : morphology.lemmas,
+      root: String(modelMorphology.root || ""),
+      partOfSpeech: String(modelMorphology.partOfSpeech || "")
+    };
+  } catch (error) {
+    // A transient morphology-stage model failure should not discard useful
+    // deterministic clitic candidates; the later sense stage still validates evidence.
+    console.warn("Morphology model unavailable; using deterministic candidates.", error);
+  }
+  const lemmaCandidates = uniqueArabicTerms(deterministicCandidates.concat(
     Array.isArray(morphology.lemmas) ? morphology.lemmas : [],
     local ? [local.word] : []
   ));
