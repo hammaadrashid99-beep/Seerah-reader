@@ -340,7 +340,7 @@ export default {
 
       if (url.pathname === "/translate") {
         const word = String(body.word || "").trim();
-        if (!word || word.length > 90 || !/[\\u0600-\\u06FF]/.test(word)) {
+        if (!word || word.length > 90 || !/[\u0600-\u06FF]/.test(word)) {
           return json({ error: "Provide one Arabic word (up to 90 characters)." }, 400, origin);
         }
         if (!env.GOOGLE_TRANSLATE_API_KEY) {
