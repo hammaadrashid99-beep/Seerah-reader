@@ -906,7 +906,7 @@
           panel.append(makeElement('p', 'lookup-state ai-engine-error',
             'Context analysis is unavailable: ' + (error.message || 'service error') + '. Falling back to dictionary lookup.'));
         }
-      } else if (!window.NASS_CONFIG) {
+      } else if (!getNassAiEndpoint()) {
         panel.append(makeElement('p', 'lookup-state ai-engine-unconfigured',
           'Context AI is not connected yet. The reader is showing its dictionary fallback; the model service must be deployed before contextual analysis can run.'));
       }
@@ -1310,7 +1310,7 @@
     const cached = (await dbRequest(LOOKUP_CACHE, 'readonly', 'getAll')) || [];
     const entries = cached.filter(item => !item.notFound && item.definitions && item.definitions.length);
     downloadJson({
-      schema: 'sirareader-offline-lookups',
+      schema: 'nass-offline-lookups',
       version: 1,
       note: 'Machine-extracted Wiktionary definitions; check meanings in context.',
       entries
