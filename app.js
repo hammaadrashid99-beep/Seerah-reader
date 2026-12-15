@@ -170,14 +170,27 @@
     };
     add(raw);
     if (raw.startsWith('ال') && raw.length > 4) add(raw.slice(2));
+    const bases = [raw];
     for (const prefix of ['و', 'ف', 'ب', 'ك', 'ل']) {
       if (raw.startsWith(prefix) && raw.length > prefix.length + 2) {
         const rest = raw.slice(prefix.length);
-        add(rest);
+        add(rest); bases.push(rest);
         if (rest.startsWith('ال') && rest.length > 4) add(rest.slice(2));
       }
     }
-    return candidates.slice(0, 5);
+    // Only try common attached object/possessive pronouns after exact forms.
+    const suffixes = ['كما', 'هما', 'كم', 'كن', 'هم', 'هن', 'نا', 'ني', 'ها', 'ه', 'ك', 'ي'];
+    for (const base of bases) {
+      for (const suffix of suffixes) {
+        if (base.endsWith(suffix) && base.length - suffix.length >= 3) {
+          const stem = base.slice(0, -suffix.length);
+          add(stem);
+          if (stem.startsWith('ال') && stem.length > 4) add(stem.slice(2));
+          break;
+        }
+      }
+    }
+    return candidates.slice(0, 7);
   }
 
   function wiktionaryPlainText(html) {
@@ -208,7 +221,9 @@
       ? 'Wiktionary is temporarily rate-limiting lookups. Try again shortly.'
       : 'The online dictionary is temporarily unavailable.');
     const payload = await response.json();
-    const groups = Array.isArray(payload.ar) ? payload.ar : [];
+    const groups = Array.isArray(payload.ar) ? payload.ar
+      : Array.isArray(payload.arb) ? payload.arb
+      : Object.values(payload).flat().filter(group => group && group.language === 'Arabic');
     const definitions = [];
     for (const group of groups) {
       for (const item of (group.definitions || [])) {
@@ -524,7 +539,9 @@
         if (!node.isConnected || !node.classList.contains('selected')) return;
         searching.remove();
         if (external) {
-          panel.append(makeElement('p', 'lookup-state', `Online dictionary match: ${external.term}`));
+          panel.append(makeElement('p', 'lookup-state', external.term === rawWord
+            ? 'Found an Arabic entry in Wiktionary.'
+            : `No exact match. Possible base form searched: ${external.term}. Check that this is the right form before saving.`));
           for (const item of external.definitions.slice(0, 6)) {
             const definition = makeElement('article', 'external-definition');
             definition.append(makeElement('span', 'external-pos', item.partOfSpeech));
