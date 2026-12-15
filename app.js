@@ -621,6 +621,17 @@
     return record;
   }
 
+  function sentenceForSelectedWord(rawWord, context) {
+    const source = String(context?.excerpt || context?.line || '')
+      .replace(/\\s+/g, ' ').trim();
+    if (!source) return '';
+    const segments = source.match(/[^.!?؟؛]+[.!?؟؛]?/g) || [source];
+    const selected = segments.find(segment => segment.includes(String(rawWord || '').trim()));
+    if (selected && /[.!?؟؛]/.test(selected)) return selected.trim();
+    const line = String(context?.line || '').replace(/\\s+/g, ' ').trim();
+    return line || selected?.trim() || source;
+  }
+
   function appendPageContext(panel, context) {
     if (!context?.excerpt) return;
     const card = makeElement('section', 'lookup-context-card');
@@ -637,15 +648,16 @@
       card.append(details);
     }
     card.append(makeElement('p', 'lookup-context-warning', 'Extracted from OCR. Check the Arabic text against the page.'));
-    const copy = makeElement('button', 'button outline context-copy-button', 'Copy this line');
+    const copy = makeElement('button', 'button outline context-copy-button', 'Copy sentence');
     copy.addEventListener('click', async () => {
       try {
-        const text = String(context.line || '').trim();
-        if (!text) throw new Error('There is no recognised line to copy.');
+        const rawWord = panel.querySelector('.lookup-word')?.textContent || '';
+        const text = sentenceForSelectedWord(rawWord, context);
+        if (!text) throw new Error('There is no recognised sentence to copy.');
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser.');
         await navigator.clipboard.writeText(text);
-        notify('Selected line copied.');
-      } catch (error) { notify(error.message || 'Could not copy the line.'); }
+        notify('Selected sentence copied.');
+      } catch (error) { notify(error.message || 'Could not copy the sentence.'); }
     });
     card.append(copy);
     panel.append(card);
