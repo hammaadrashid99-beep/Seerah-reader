@@ -127,15 +127,25 @@ async function analyseMeaning(body, env) {
     return { status: "insufficient_evidence", reason: "A sentence or nearby passage is required for contextual analysis." };
   }
 
-  const local = body.localEntry && body.localEntry.translation
-    ? {
-        word: String(body.localEntry.word || word).slice(0, MAX_WORD_CHARS),
-        translation: String(body.localEntry.translation).slice(0, 500),
-        root: String(body.localEntry.root || "").slice(0, 50),
-        type: String(body.localEntry.type || "").slice(0, 50),
-        note: String(body.localEntry.note || "").slice(0, 350)
-      }
-    : null;
+  const localRaw = Array.isArray(body.localEntries) && body.localEntries.length
+    ? body.localEntries.slice(0, 8)
+    : (body.localEntry ? [body.localEntry] : []);
+  const localEntries = [];
+  const localSeen = new Set();
+  for (const entry of localRaw) {
+    const headword = String(entry.word || word).slice(0, MAX_WORD_CHARS).trim();
+    const key = headword.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+    if (!entry.translation || !headword || localSeen.has(key)) continue;
+    localSeen.add(key);
+    localEntries.push({
+      word: headword,
+      translation: String(entry.translation).slice(0, 220),
+      root: String(entry.root || "").slice(0, 50),
+      type: String(entry.type || "").slice(0, 50),
+      note: String(entry.note || "").slice(0, 160)
+    });
+  }
+  const local = localEntries[0] || null;
 
   const morphologySystem = [
     "You are an Arabic lexicography and morphology assistant.",
@@ -160,11 +170,11 @@ async function analyseMeaning(body, env) {
   const retrieved = await Promise.all(lemmaCandidates.map(getArabicDictionaryEvidence));
   const evidence = retrieved.flat().slice(0, 18);
 
-  if (local) {
+  for (const item of localEntries.slice().reverse()) {
     evidence.unshift({
-      headword: local.word,
-      partOfSpeech: local.type || "Local dictionary entry",
-      definition: local.translation + (local.note ? " (" + local.note + ")" : ""),
+      headword: item.word,
+      partOfSpeech: item.type || "Local dictionary entry",
+      definition: item.translation + (item.note ? " (" + item.note + ")" : ""),
       examples: [],
       source: "Your imported local dictionary",
       sourceUrl: ""
