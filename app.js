@@ -185,36 +185,55 @@
 
     function wiktionaryCandidates(rawWord) {
     const raw = String(rawWord || '').normalize('NFC')
-      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '').replace(/\s+/g, '');
+      .replace(/[\p{M}\u0640]/gu, '')
+      .replace(/[،؛:,.!?؟()\[\]{}«»"“”'’ـ]/g, '')
+      .replace(/\s+/g, '').trim();
     const candidates = [];
+    const seen = new Set();
     const add = value => {
       const term = String(value || '').trim();
-      if (term.length > 1 && !candidates.includes(term)) candidates.push(term);
+      const key = normaliseArabic(term);
+      if (term.length > 1 && key && !seen.has(key)) {
+        seen.add(key);
+        candidates.push(term);
+      }
     };
-    const prefixes = ['و', 'ف', 'ب', 'ك', 'ل'];
-    const pronouns = ['كما', 'هما', 'كم', 'كن', 'هم', 'هن', 'نا', 'ني', 'ها', 'ه', 'ك', 'ي'];
     const addArticleVariants = stem => {
       add(stem);
       if (stem.startsWith('ال') && stem.length > 4) add(stem.slice(2));
+      // Contracted لِ + ال (لِلْكتاب → كتاب) is a separate, lower-ranked candidate.
+      if (stem.startsWith('لل') && stem.length > 5) add(stem.slice(2));
     };
-    // Exact OCR form always wins. Then peel one proclitic at a time and
-    // optionally the definite article; never infer a triliteral root here.
     addArticleVariants(raw);
-    for (const prefix of prefixes) {
-      if (!raw.startsWith(prefix) || raw.length <= prefix.length + 2) continue;
-      const stem = raw.slice(prefix.length);
-      addArticleVariants(stem);
+
+    // Preserve each intermediate form and peel up to three proclitics.
+    // Never infer a root by deleting arbitrary internal letters.
+    const queue = [{ value: raw, depth: 0 }];
+    const visited = new Set([normaliseArabic(raw)]);
+    const prefixes = ['و', 'ف', 'ب', 'ك', 'ل'];
+    while (queue.length && candidates.length < 12) {
+      const current = queue.shift();
+      if (current.depth >= 3) continue;
+      for (const prefix of prefixes) {
+        if (!current.value.startsWith(prefix) || current.value.length <= prefix.length + 2) continue;
+        const stem = current.value.slice(prefix.length);
+        addArticleVariants(stem);
+        const key = normaliseArabic(stem);
+        if (!visited.has(key)) {
+          visited.add(key);
+          queue.push({ value: stem, depth: current.depth + 1 });
+        }
+      }
     }
-    // Attached object/possessive pronouns are removed only as a lower-ranked
-    // candidate. Preserve ة so feminine nouns are not mistaken for ـه.
-    const current = candidates.slice();
-    for (const candidate of current) {
+
+    // Attached object/possessive pronouns are speculative candidates and
+    // therefore ranked after all exact/prefix/article candidates.
+    const pronouns = ['كما', 'هما', 'كم', 'كن', 'هم', 'هن', 'نا', 'ني', 'ها', 'ه', 'ك', 'ي'];
+    for (const candidate of candidates.slice()) {
       for (const suffix of pronouns) {
         if (!candidate.endsWith(suffix)) continue;
         const stem = candidate.slice(0, -suffix.length);
-        if (stem.length < 3) continue;
-        addArticleVariants(stem);
+        if (stem.length >= 3) addArticleVariants(stem);
       }
     }
     return candidates.slice(0, 10);
@@ -806,43 +825,6 @@
     } catch (error) { console.error('Arabic OCR failed:', error); $('#readerStatus').textContent = 'Arabic OCR could not start. Check your connection and try again.'; notify('Arabic recognition failed.'); }
   }
 
-  function appendQuickTranslation(panel, rawWord, context, node) {
-    const section = makeElement('section', 'quick-translation-section');
-    section.append(makeElement('div', 'lookup-section-kicker', 'QUICK TRANSLATION · GOOGLE'));
-    const result = makeElement('p', 'quick-translation-result', 'Tap below for an instant machine translation.');
-    const button = makeElement('button', 'button outline morphology-action quick-translation-button', 'Translate word');
-    button.addEventListener('click', async () => {
-      if (!node?.isConnected || !node.classList.contains('selected')) return;
-      button.disabled = true;
-      button.textContent = 'Translating…';
-      result.textContent = 'Requesting translation…';
-      try {
-        const endpoint = getNassAiEndpoint();
-        if (!endpoint) throw new Error('The Nass Worker is not connected yet.');
-        const response = await fetch(endpoint + '/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ word: rawWord, context: String(context?.line || '').slice(0, 500) })
-        });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || 'Translation service unavailable.');
-        if (!node.isConnected || !node.classList.contains('selected')) return;
-        result.textContent = payload.translatedText;
-        const note = makeElement('p', 'lookup-source-line', payload.note || 'Machine translation; check the meaning against the passage.');
-        section.append(note);
-        button.textContent = 'Translate again';
-      } catch (error) {
-        result.textContent = error.message || 'Quick translation failed.';
-        button.textContent = 'Try again';
-      } finally {
-        button.disabled = false;
-      }
-    });
-    section.append(result, button);
-    panel.append(section);
-    return section;
-  }
-
   function appendDisclosure(parent, title, contentNodes) {
     if (!contentNodes || !contentNodes.length) return null;
     const details = makeElement('details', 'lookup-disclosure');
@@ -999,7 +981,6 @@
     appendPageContext(panel, context);
     const contextMatch = await appendSavedContextMeanings(panel, rawWord, context, node);
     if (!node.isConnected || !node.classList.contains('selected')) return;
-    appendQuickTranslation(panel, rawWord, context, node);
     const attached = findAttachedPronoun(rawWord, entries);
 
     if (context?.excerpt && !contextMatch) {
