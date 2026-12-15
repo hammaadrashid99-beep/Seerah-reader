@@ -54,7 +54,7 @@ async function askModel(env, system, user, maxTokens = 320) {
       { role: "user", content: user }
     ],
     temperature: 0.1,
-    max_tokens: maxTokens
+    max_completion_tokens: maxTokens
   });
   return parseModelJson(output);
 }
@@ -98,6 +98,15 @@ async function getArabicDictionaryEvidence(term) {
   } catch (_) {
     return [];
   }
+}
+
+function normaliseArabicTerm(value) {
+  return String(value || "").normalize("NFC")
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "")
+    .replace(/[\\u0622\\u0623\\u0625\\u0671]/g, "ا")
+    .replace(/\\u0649/g, "ي")
+    .replace(/\\s+/g, "")
+    .trim();
 }
 
 function uniqueArabicTerms(values) {
@@ -235,6 +244,15 @@ async function analyseMeaning(body, env) {
   }
 
   const chosen = selectedIndexes.map(index => evidence[index]);
+  const allowedLemmas = new Set(
+    lemmaCandidates.concat(evidence.map(item => item.headword))
+      .map(normaliseArabicTerm)
+      .filter(Boolean)
+  );
+  const proposedLemma = String(decision.lemma || "").trim();
+  const validatedLemma = allowedLemmas.has(normaliseArabicTerm(proposedLemma))
+    ? proposedLemma
+    : (chosen[0].headword || lemmaCandidates[0]);
   const sources = [];
   const sourceSeen = new Set();
   for (const item of chosen) {
@@ -245,7 +263,7 @@ async function analyseMeaning(body, env) {
   return {
     status: "ok",
     word,
-    lemma: String(decision.lemma || chosen[0].headword || lemmaCandidates[0]),
+    lemma: validatedLemma,
     root: String(decision.root || morphology.root || ""),
     partOfSpeech: String(decision.partOfSpeech || morphology.partOfSpeech || chosen[0].partOfSpeech || ""),
     meaning: String(decision.meaning).trim(),
