@@ -188,3 +188,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .verb-form-note{color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px}
 .dictionary-source-link{display:block;width:max-content;max-width:100%;color:#376b54;font-size:11px;text-decoration:underline;text-underline-offset:3px;margin-top:10px;line-height:1.5}
 .dictionary-source-link:hover{color:#1f4536}
+
+
+.external-definition{border-top:1px solid #edf0ec;padding:10px 0}
+.external-pos{display:inline-block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#46735a;background:#edf4ed;padding:4px 7px;border-radius:99px}
+.external-gloss{font:500 13px/1.6 Lora,Georgia,serif;color:#263d31;margin:7px 0 0}
